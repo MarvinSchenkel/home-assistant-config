@@ -7,6 +7,6 @@ port: 23
 name: NAD T758
 sources:
   1: "Apple TV"
+  2: "Switch"
   3: "Shield"
   4: "WiiM"
-  5: "Switch"
