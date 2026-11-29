@@ -58,6 +58,10 @@ trigger:
     at: "00:03:00"
     id: "reset"
 
+  # Movie scene only from 19:00, so the lights switch over when that starts while watching
+  - trigger: time
+    at: "19:00:00"
+
   - trigger: state
     entity_id:
       - input_boolean.livingroom_manual_control
@@ -109,6 +113,13 @@ variables:
           entity_id: media_player.living_room_android
           state: "on"
 
+    - &condition_movie_time
+      alias: "Is it movie time (19:00-05:00)?"
+      # Marvin, 2026-11-29: before 19:00 the TV keeps the normal scene
+      condition: time
+      after: "19:00:00"
+      before: "05:00:00"
+
     - &condition_first_turn_on
       alias: "Gradually turn the lights on when it gets dark"
       condition: trigger
@@ -157,6 +168,7 @@ action:
           - *condition_is_dark
           - *condition_is_presence_detected
           - *condition_watching_tv
+          - *condition_movie_time
         sequence:
           - <<: *turn_on
             target:
