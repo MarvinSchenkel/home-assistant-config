@@ -24,6 +24,7 @@ from .client import NadClient
 CONF_MIN_VOLUME = "min_volume"
 CONF_MAX_VOLUME = "max_volume"
 CONF_SOURCES = "sources"
+CONF_HEIGHT_TRIM = "height_trim"
 
 PLATFORM_SCHEMA = MEDIA_PLAYER_PLATFORM_SCHEMA.extend(
     {
@@ -34,6 +35,9 @@ PLATFORM_SCHEMA = MEDIA_PLAYER_PLATFORM_SCHEMA.extend(
         vol.Optional(CONF_MAX_VOLUME, default=-20): int,
         vol.Optional(CONF_SOURCES, default={}): vol.Schema(
             {vol.Range(min=1, max=12): cv.string}
+        ),
+        vol.Optional(CONF_HEIGHT_TRIM, default={}): vol.Schema(
+            {vol.Range(min=1, max=12): int}
         ),
     }
 )
@@ -72,6 +76,7 @@ class NadTelnet(MediaPlayerEntity):
         self._sources = {str(k): v for k, v in config[CONF_SOURCES].items()}
         self._source_ids = {v: k for k, v in self._sources.items()}
         self._attr_source_list = list(self._sources.values())
+        self._height_trim = {str(k): v for k, v in config[CONF_HEIGHT_TRIM].items()}
         self._client = NadClient(
             config[CONF_HOST], config[CONF_PORT], self._handle_change
         )
@@ -88,6 +93,7 @@ class NadTelnet(MediaPlayerEntity):
     def _handle_change(self) -> None:
         if self.hass:
             self.async_write_ha_state()
+            self._reconcile_height_trim()
 
     @property
     @override
@@ -149,3 +155,17 @@ class NadTelnet(MediaPlayerEntity):
     async def async_select_source(self, source: str) -> None:
         if source in self._source_ids:
             await self._client.send(f"Main.Source={self._source_ids[source]}")
+
+    def _reconcile_height_trim(self) -> None:
+        """Send the configured height trim when the receiver reports another value."""
+        state = self._client.state
+        if not self._height_trim or not self._client.connected:
+            return
+        if state.get("Main.Power") != "On" or "Main.Source" not in state:
+            return
+        current = state.get("Main.Trim.Height")
+        wanted = str(self._height_trim.get(state["Main.Source"], 0))
+        # The receiver resets the trim to 0 a few seconds after power on, so
+        # this runs on every reported change instead of once at turn on
+        if current not in (None, wanted):
+            self.hass.async_create_task(self._client.send(f"Main.Trim.Height={wanted}"))

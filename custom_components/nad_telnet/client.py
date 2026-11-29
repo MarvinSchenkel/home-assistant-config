@@ -17,7 +17,13 @@ import re
 _LOGGER = logging.getLogger(__name__)
 
 LINE_RE = re.compile(r"^(Main\.[A-Za-z0-9.]+)=(.*)$")
-POLL_KEYS = ("Main.Power", "Main.Mute", "Main.Volume", "Main.Source")
+POLL_KEYS = (
+    "Main.Power",
+    "Main.Mute",
+    "Main.Volume",
+    "Main.Source",
+    "Main.Trim.Height",
+)
 CONNECT_TIMEOUT = 5
 POLL_INTERVAL = 30
 # Every poll gets an answer, so silence this long means a dead link

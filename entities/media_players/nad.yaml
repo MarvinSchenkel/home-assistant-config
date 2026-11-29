@@ -7,6 +7,11 @@ port: 23
 name: NAD T758
 sources:
   1: "Apple TV"
+  2: "Switch"
   3: "Shield"
   4: "WiiM"
-  5: "Switch"
+# Height channel trim in dB per input, 0 on the others. The component keeps
+# re-applying it because the receiver resets it to 0 on power on
+height_trim:
+  1: 3
+  3: 3
