@@ -65,15 +65,20 @@ trigger:
       - input_select.current_light_schedule
     id: light_schedule_change
 
+  # Only real sleep dims the attic; a nap (Dutje) in the bedroom does not
   - trigger: state
-    entity_id: binary_sensor.house_mode_someone_asleep
-    to: "on"
+    entity_id:
+      - input_select.master_bedroom_room_mode
+      - input_select.mancave_room_mode
+    to: "Slaap"
     for:
       minutes: 10
 
   - trigger: state
-    entity_id: binary_sensor.house_mode_someone_asleep
-    to: "off"
+    entity_id:
+      - input_select.master_bedroom_room_mode
+      - input_select.mancave_room_mode
+    from: "Slaap"
 
   - trigger: state
     entity_id: input_boolean.setting_manual_lights
@@ -91,11 +96,13 @@ action:
           - or:
               - <<: *condition_is_light_schedule
                 state: "nachtlampje"
-              - alias: "Someone is sleeping"
+              - alias: "Someone is sleeping (a nap doesn't count)"
                 condition: state
                 entity_id:
-                  - binary_sensor.house_mode_someone_asleep
-                state: "on"
+                  - input_select.master_bedroom_room_mode
+                  - input_select.mancave_room_mode
+                match: any
+                state: "Slaap"
                 for:
                   minutes: 10
         sequence:
