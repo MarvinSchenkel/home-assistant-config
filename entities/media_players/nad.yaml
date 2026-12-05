@@ -14,4 +14,5 @@ sources:
 # re-applying it because the receiver resets it to 0 on power on
 height_trim:
   1: 3
+  2: 3
   3: 3
