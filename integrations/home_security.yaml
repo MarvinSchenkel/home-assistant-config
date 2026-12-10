@@ -12,7 +12,6 @@ group:
       - binary_sensor.pir_third_floor_stairs
       - binary_sensor.pir_wc
       - binary_sensor.hue_motion_bathroom
-      - binary_sensor.hue_motion_livingroom
       - binary_sensor.presence_livingroom_fp300
 
   home_security_perimeter_contacts:
