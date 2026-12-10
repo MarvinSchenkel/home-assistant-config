@@ -55,17 +55,18 @@ variables:
       condition: trigger
       id: light_schedule_change
 
-    - &condition_someone_in_bed
-      alias: "Check if someone is in bed, indicating lights need to dim"
-      condition: and
-      conditions:
-        - condition: state
-          entity_id: binary_sensor.someone_in_bed
-          state: "on"
-          for:
-            seconds: 10
-        - condition: time
-          after: "21:00:00"
+    # Bed sensor disabled until a stable one exists (board: bed-sensor-loadcell)
+    # - &condition_someone_in_bed
+    #   alias: "Check if someone is in bed, indicating lights need to dim"
+    #   condition: and
+    #   conditions:
+    #     - condition: state
+    #       entity_id: binary_sensor.someone_in_bed
+    #       state: "on"
+    #       for:
+    #         seconds: 10
+    #     - condition: time
+    #       after: "21:00:00"
 
 trigger:
   - trigger: homeassistant
@@ -125,11 +126,12 @@ trigger:
     entity_id: input_select.current_light_schedule
     id: light_schedule_change
 
-  - trigger: state
-    entity_id: binary_sensor.someone_in_bed
-    to: "on"
-    for:
-      seconds: 10
+  # Bed sensor disabled until a stable one exists (board: bed-sensor-loadcell)
+  # - trigger: state
+  #   entity_id: binary_sensor.someone_in_bed
+  #   to: "on"
+  #   for:
+  #     seconds: 10
 
   - trigger: state
     entity_id:
@@ -199,11 +201,12 @@ action:
                     state: "Net wakker"
                   - *condition_is_dark
                   - *condition_is_presence_detected
-              - and:
-                  - <<: *condition_is_room_mode
-                    state: "Wakker"
-                  - *condition_is_dark
-                  - *condition_someone_in_bed
+              # Bed sensor disabled until a stable one exists (board: bed-sensor-loadcell)
+              # - and:
+              #     - <<: *condition_is_room_mode
+              #       state: "Wakker"
+              #     - *condition_is_dark
+              #     - *condition_someone_in_bed
         sequence:
           - <<: *turn_on
             target:
