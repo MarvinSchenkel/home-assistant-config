@@ -95,6 +95,10 @@ actions:
                 condition: state
                 entity_id: input_select.mancave_room_mode
                 state: "Slaap"
+              - alias: "I am streaming"
+                condition: state
+                entity_id: input_select.mancave_room_mode
+                state: "Stream"
               - alias: "I am in a call"
                 condition: state
                 entity_id: binary_sensor.mac_studio_camera_in_use
