@@ -20,7 +20,20 @@ cards:
           - type: tile
             entity: input_select.mancave_room_mode
           - type: vertical-stack
-            cards: []
+            cards:
+              - type: tile
+                entity: select.mancave_led_preset
+                name: LED strip
+                icon: "mdi:led-strip-variant"
+                features:
+                  - type: "select-options"
+              - type: tile
+                entity: input_boolean.mancave_led_manual_control
+                name: Handmatige LED
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: more-info
 
       - type: horizontal-stack
         cards:
