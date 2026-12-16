@@ -1,0 +1,61 @@
+---
+alias: areas_mancave_led_manual_control
+description: >-
+  Marks the mancave LED strip as manually controlled when someone picks a
+  preset, so the lights automation keeps that preset (also in Stream mode).
+  Resets when the room goes to sleep or has been empty for 30 minutes.
+mode: queued
+id: 7d0f3c5e-2b8a-4f61-9e47-1a6c2d8b5f93
+trace:
+  stored_traces: 25
+
+trigger:
+  - trigger: state
+    entity_id: select.mancave_led_preset
+    not_from:
+      - unavailable
+      - unknown
+    not_to:
+      - unavailable
+      - unknown
+    id: preset_changed
+
+  - trigger: state
+    entity_id: input_select.mancave_room_mode
+    to: "Slaap"
+    id: reset
+
+  - trigger: state
+    entity_id: binary_sensor.presence_mancave
+    to: "off"
+    for:
+      minutes: 30
+    id: reset
+
+action:
+  - choose:
+      - alias: "Mark manual control when a user picks a preset"
+        conditions:
+          - condition: trigger
+            id: preset_changed
+          - alias: "It was changed by a user, not by an automation"
+            condition: template
+            value_template: "{{ trigger.to_state.context.user_id != None }}"
+        sequence:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.mancave_led_manual_control
+
+      - alias: "Hand the LED strip back to the lights automation"
+        conditions:
+          - condition: trigger
+            id: reset
+          - condition: state
+            entity_id: input_boolean.mancave_led_manual_control
+            state: "on"
+        sequence:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.mancave_led_manual_control
+
+    default: []

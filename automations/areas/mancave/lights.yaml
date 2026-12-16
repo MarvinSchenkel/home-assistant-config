@@ -58,10 +58,22 @@ variables:
       action: scene.turn_on
 
     - &turn_on_led
-      alias: "Turn on the LED strip"
-      action: select.select_option
-      target:
-        entity_id: select.mancave_led_preset
+      alias: "Turn on the LED strip, keeping a manually chosen preset"
+      if:
+        - condition: state
+          entity_id: input_boolean.mancave_led_manual_control
+          state: "on"
+      then:
+        - action: light.turn_on
+          target:
+            entity_id: light.mancave_led
+      else:
+        - action: select.select_option
+          target:
+            entity_id: select.mancave_led_preset
+          data:
+            # default: the anchors list itself is rendered once without led_preset
+            option: "{{ led_preset | default('') }}"
 
     - &turn_off_led
       alias: "Turn off the LED strip"
@@ -100,6 +112,10 @@ trigger:
     id: room_mode_change
 
   - trigger: state
+    entity_id: input_boolean.mancave_led_manual_control
+    to: "off"
+
+  - trigger: state
     entity_id: media_player.mancave_tv
     to: ~
 
@@ -136,9 +152,9 @@ action:
           - action: switch.turn_off
             target:
               entity_id: switch.mancave_led_bureau_audio_reactive
-          - <<: *turn_on_led
-            data:
-              option: livestream
+          - variables:
+              led_preset: livestream
+          - *turn_on_led
 
       - conditions:
           - condition: state
@@ -180,9 +196,9 @@ action:
               entity_id: scene.mancave_lights_{{ game_scene }}
             data:
               transition: 1
-          - <<: *turn_on_led
-            data:
-              option: '{{ game_scene }}'
+          - variables:
+              led_preset: '{{ game_scene }}'
+          - *turn_on_led
 
       - conditions:
           - *condition_is_presence_detected
@@ -205,9 +221,9 @@ action:
               transition: 120
           - delay:
               seconds: 100
-          - <<: *turn_on_led
-            data:
-              option: '{{ light_schedule }}'
+          - variables:
+              led_preset: '{{ light_schedule }}'
+          - *turn_on_led
 
       - conditions:
           - *condition_is_presence_detected
@@ -218,9 +234,9 @@ action:
               entity_id: "{{ current_light_scene }}"
             data:
               transition: 1
-          - <<: *turn_on_led
-            data:
-              option: '{{ light_schedule }}'
+          - variables:
+              led_preset: '{{ light_schedule }}'
+          - *turn_on_led
 
       - alias: "Turn the lights off when no presence has been detected for 5 minutes"
         conditions:
