@@ -59,12 +59,12 @@ trigger:
 
   - trigger: numeric_state
     entity_id:
-      - sensor.sun_elevation
+      - sensor.sun_solar_elevation
     below: 17.5
 
   - trigger: numeric_state
     entity_id:
-      - sensor.sun_elevation
+      - sensor.sun_solar_elevation
     below: 1.0
 
   - trigger: state
@@ -73,7 +73,7 @@ trigger:
 
   - trigger: numeric_state
     entity_id:
-      - sensor.sun_azimuth
+      - sensor.sun_solar_azimuth
     above: 200
 
   - trigger: state
@@ -217,11 +217,11 @@ action:
       - conditions:
           - condition: numeric_state
             entity_id:
-              - sensor.sun_elevation
+              - sensor.sun_solar_elevation
             below: 52
           - condition: numeric_state
             entity_id:
-              - sensor.sun_azimuth
+              - sensor.sun_solar_azimuth
             above: 200
           - condition: state
             entity_id:
@@ -246,7 +246,7 @@ action:
             conditions:
               - condition: numeric_state
                 entity_id:
-                  - sensor.sun_elevation
+                  - sensor.sun_solar_elevation
                 below: 1.0
               - condition: state
                 entity_id:

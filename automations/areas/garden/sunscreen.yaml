@@ -32,7 +32,7 @@ trigger:
 
   - trigger: numeric_state
     entity_id:
-      - sensor.sun_azimuth
+      - sensor.sun_solar_azimuth
     above: 285
     id: "sun_gone"
 
