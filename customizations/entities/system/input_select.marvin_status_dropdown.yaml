@@ -1,3 +1,3 @@
 ---
-sensor.marvin_status:
+input_select.marvin_status_dropdown:
   entity_picture: "/local/marvin"
