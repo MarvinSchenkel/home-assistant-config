@@ -1,0 +1,56 @@
+---
+binary_sensor:
+  - platform: group
+    name: presence_attic
+    unique_id: 18015d0e-4402-48a8-a4c8-69abdcb36e0c
+    device_class: motion
+    entities:
+      - binary_sensor.pir_third_floor_stairs
+      - binary_sensor.presence_mancave_door
+
+  - platform: group
+    name: presence_bathroom
+    unique_id: 7768e083-f65b-4a0d-b535-2c5f6c419e4b
+    device_class: motion
+    entities:
+      - binary_sensor.pir_bathroom
+      - binary_sensor.hue_motion_bathroom
+      - binary_sensor.bathroom_shower_detected
+      - binary_sensor.presence_bathroom_door
+
+  - platform: group
+    name: presence_hall_downstairs
+    unique_id: c6cc6e38-da1c-4195-8072-a1a7169bb259
+    device_class: motion
+    entities:
+      - binary_sensor.pir_hall_downstairs
+      - binary_sensor.presence_front_door
+      - binary_sensor.presence_livingroom_door
+      - binary_sensor.presence_wc_door
+
+  - platform: group
+    name: presence_hall_upstairs
+    unique_id: 259bd7b9-4847-45b3-9934-539b405f6223
+    device_class: motion
+    entities:
+      - binary_sensor.pir_hall_upstairs
+      - binary_sensor.presence_bathroom_door
+      - binary_sensor.presence_smallbedroom_door
+      - binary_sensor.presence_master_bedroom_door
+
+  - platform: group
+    name: presence_master_bedroom
+    unique_id: 89ad341e-11ef-4aa8-9b36-1aaf176e9c0b
+    device_class: motion
+    entities:
+      - binary_sensor.pir_master_bedroom
+      - binary_sensor.presence_master_bedroom_door
+      # Bed sensor disabled until a stable one exists (board: bed-sensor-loadcell)
+
+  - platform: group
+    name: presence_wc
+    unique_id: b7241688-e182-44ba-9bf5-69dc19303364
+    device_class: motion
+    entities:
+      - binary_sensor.pir_wc
+      - binary_sensor.presence_wc_door
