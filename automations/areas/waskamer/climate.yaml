@@ -47,8 +47,8 @@ trigger:
     minutes: "55"
 
   - trigger: state
-    entity_id: input_boolean.waskamer_climate_manual_control
-    to: "off"
+    entity_id: timer.waskamer_climate_manual_control
+    to: idle
 
 variables:
   # The downstairs hall is the product; the top-floor landing is where the
@@ -213,8 +213,8 @@ action:
       - alias: "Leave the airco alone while it is manually controlled"
         conditions:
           - condition: state
-            entity_id: input_boolean.waskamer_climate_manual_control
-            state: "on"
+            entity_id: timer.waskamer_climate_manual_control
+            state: [active, paused]
         sequence:
           - stop: "Airco is manually controlled"
 
