@@ -1,15 +1,21 @@
 ---
 # Outdoor darkness based on Ecowitt lux sensor. The sensor reports in ~10 lx
 # steps, so 10 lx is its lowest non-zero reading and means pitch dark.
+# Fallback when the WH90 drops out: sun elevation. In Dec 2026 the 10 lx
+# crossing matched a sun elevation of about -3.5 degrees.
 binary_sensor:
   - name: outside_is_dark
     unique_id: 8b3f1a92-4c7e-4d1a-b8f3-6e2a91c0d5f7
-    # Without this an unavailable sensor reads as 0 lx, reporting darkness.
     availability: >
-      {{ has_value("sensor.gw3000a_solar_lux") }}
+      {{ has_value("sensor.gw3000a_solar_lux")
+         or state_attr("sun.sun", "elevation") is number }}
     delay_on:
       seconds: 30
     delay_off:
       seconds: 30
     state: >
-      {{ states("sensor.gw3000a_solar_lux") | float(0) < 10 }}
+      {% if has_value("sensor.gw3000a_solar_lux") %}
+        {{ states("sensor.gw3000a_solar_lux") | float(0) < 10 }}
+      {% else %}
+        {{ state_attr("sun.sun", "elevation") < -3.5 }}
+      {% endif %}
