@@ -60,8 +60,8 @@ trigger:
     minutes: "/15"
 
   - trigger: state
-    entity_id: input_boolean.masterbedroom_climate_manual_control
-    to: "off"
+    entity_id: timer.masterbedroom_climate_manual_control
+    to: idle
 
 variables:
   room_temp_entity: sensor.pir_master_bedroom_temperature
@@ -230,8 +230,8 @@ action:
       - alias: "Solar pre-cool — cheap cooling window while exporting to the grid"
         conditions:
           - condition: state
-            entity_id: input_boolean.masterbedroom_climate_manual_control
-            state: "off"
+            entity_id: timer.masterbedroom_climate_manual_control
+            state: idle
           - alias: "The sleep hold owns the room once it is winding down"
             condition: template
             value_template: >-
@@ -278,8 +278,8 @@ action:
       - alias: "Pre-bed window — within an hour of the scheduled sleep time"
         conditions:
           - condition: state
-            entity_id: input_boolean.masterbedroom_climate_manual_control
-            state: "off"
+            entity_id: timer.masterbedroom_climate_manual_control
+            state: idle
           - condition: template
             value_template: "{{ is_state(room_mode_entity, 'Wakker') }}"
           - alias: "Within 60 minutes of the scheduled sleep time"
@@ -313,8 +313,8 @@ action:
       - alias: "Leave the airco alone while it is manually controlled"
         conditions:
           - condition: state
-            entity_id: input_boolean.masterbedroom_climate_manual_control
-            state: "on"
+            entity_id: timer.masterbedroom_climate_manual_control
+            state: [active, paused]
         sequence:
           - stop: "Airco is manually controlled"
 
