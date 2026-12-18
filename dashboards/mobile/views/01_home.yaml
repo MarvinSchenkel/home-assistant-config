@@ -62,7 +62,7 @@ cards:
       - type: horizontal-stack
         cards:
           - type: tile
-            entity: sensor.marvin_status
+            entity: input_select.marvin_status_dropdown
             show_entity_picture: true
             tap_action:
               action: fire-dom-event
@@ -77,7 +77,7 @@ cards:
                         name: Status
                         icon: "mdi:home"
           - type: tile
-            entity: sensor.laura_status
+            entity: input_select.laura_status_dropdown
             show_entity_picture: true
             tap_action:
               action: fire-dom-event

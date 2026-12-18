@@ -40,8 +40,8 @@ trigger:
 
   - trigger: state
     entity_id:
-      - sensor.marvin_status
-      - sensor.laura_status
+      - input_select.marvin_status_dropdown
+      - input_select.laura_status_dropdown
     to: ~
 
 variables:
@@ -81,12 +81,12 @@ variables:
       condition: and
       conditions:
         - condition: state
-          entity_id: sensor.marvin_status
+          entity_id: input_select.marvin_status_dropdown
           state:
             - "Thuis"
             - "Net thuis"
         - condition: state
-          entity_id: sensor.laura_status
+          entity_id: input_select.laura_status_dropdown
           state:
             - "Weg"
             - "Net weg"

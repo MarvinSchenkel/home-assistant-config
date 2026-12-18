@@ -27,18 +27,18 @@ trigger:
     for:
       minutes: 40
 
-  - trigger: state
-    entity_id:
-      - event.hue_switch_on
-      - event.hue_switch_off
-    id: hue_remote
-
   # Bed sensor disabled until a stable one exists (board: bed-sensor-loadcell)
   # - trigger: time
   #   id: "bedtime"
   #   at:
   #     - "22:00:00"
   #     - "23:30:00"
+
+  - trigger: state
+    entity_id:
+      - event.hue_switch_on
+      - event.hue_switch_off
+    id: hue_remote
 
 variables:
   anchors:
@@ -81,14 +81,6 @@ action:
             data:
               option: "Net wakker"
 
-      - conditions:
-          - condition: trigger
-            id: "net_wakker_40m"
-        sequence:
-          - <<: *select_mode
-            data:
-              option: "Wakker"
-
       # Bed sensor disabled until a stable one exists (board: bed-sensor-loadcell)
       # - conditions:
       #     - condition: trigger
@@ -103,5 +95,13 @@ action:
       #     - <<: *select_mode
       #       data:
       #         option: "Slaap"
+
+      - conditions:
+          - condition: trigger
+            id: "net_wakker_40m"
+        sequence:
+          - <<: *select_mode
+            data:
+              option: "Wakker"
 
     default: []
