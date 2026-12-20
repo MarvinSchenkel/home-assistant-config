@@ -2,7 +2,7 @@
 description: >
   Manage the doorbell notification: send it with a snapshot when someone
   rings, and clear it from our phones once the front door has been opened
-  (door closes again within an hour of the last ring).
+  (on every door close; clearing a missing notification is a silent no-op).
   Notification only: the front door and hall lights are left to their area
   automations (lighting them on a ring broke Sint Maarten).
 alias: system_notifications_doorbell
@@ -33,8 +33,6 @@ action:
       - conditions:
           - condition: trigger
             id: door_closed
-          - "{{ now() - as_datetime(states('event.g4_doorbell_doorbell'),
-               now() - timedelta(days=1)) < timedelta(hours=1) }}"
         sequence:
           - repeat:
               for_each:
