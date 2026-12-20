@@ -30,6 +30,7 @@ action:
             🛎️ De bel gaat!
           image: "/api/unifiprotect/thumbnail/5b2cd98901627e03e70003e9/{{ event_id }}"
           interruption_level: time-sensitive
+          tag: doorbell
 
       - action: script.send_notification
         data:
@@ -39,3 +40,4 @@ action:
             🛎️ De bel gaat!
           image: "/api/unifiprotect/thumbnail/5b2cd98901627e03e70003e9/{{ event_id }}"
           interruption_level: time-sensitive
+          tag: doorbell

@@ -23,15 +23,19 @@ fields:
     description: (Optional) Video URL to show in the notification
   interruption_level:
     description: "(Optional) iOS interruption level, e.g. 'time-sensitive'"
+  tag:
+    description: "(Optional) Phone notification tag, so it can be replaced or cleared later"
 
 variables:
   type: "{{ type | default('normal') }}"
   attachments: >-
     {{ dict(([('image', image)] if image is defined else [])
             + ([('video', video)] if video is defined else [])) }}
-  mobile_data: >-
+  push_data: >-
     {{ dict(attachments, push={'interruption-level': interruption_level})
        if interruption_level is defined else attachments }}
+  mobile_data: >-
+    {{ dict(push_data, tag=tag) if tag is defined else push_data }}
   home_status: ["Thuis", "Net thuis"]
   away_status: ["Weg", "Net weg", "Lang weg"]
   laura_state: "{{ states('input_select.laura_status_dropdown') }}"
