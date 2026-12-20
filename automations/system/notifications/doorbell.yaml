@@ -1,6 +1,8 @@
 ---
 description: >
-  Send a notification with a snapshot when someone rings the doorbell.
+  Manage the doorbell notification: send it with a snapshot when someone
+  rings, and clear it from our phones once the front door has been opened
+  (door closes again within an hour of the last ring).
   Notification only: the front door and hall lights are left to their area
   automations (lighting them on a ring broke Sint Maarten).
 alias: system_notifications_doorbell
@@ -15,11 +17,41 @@ trigger:
     options:
       event_type:
         - ring
+    id: ring
+
+  - trigger: state
+    entity_id: binary_sensor.front_door_open
+    from: "on"
+    to: "off"
+    id: door_closed
 
 variables:
   event_id: "{{ state_attr('event.g4_doorbell_doorbell', 'event_id') }}"
 
 action:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: door_closed
+          - "{{ now() - as_datetime(states('event.g4_doorbell_doorbell'),
+               now() - timedelta(days=1)) < timedelta(hours=1) }}"
+        sequence:
+          - repeat:
+              for_each:
+                - notify.mobile_app_marvins_iphone_13
+                - notify.mobile_app_iphone_van_l_a
+              sequence:
+                - action: "{{ repeat.item }}"
+                  continue_on_error: true
+                  data:
+                    message: "clear_notification"
+                    data:
+                      tag: doorbell
+          - stop: "Notification cleared"
+
+  - condition: trigger
+    id: ring
+
   - parallel:
       # One call per receiver so nobody waits on the other's notification
       - action: script.send_notification
