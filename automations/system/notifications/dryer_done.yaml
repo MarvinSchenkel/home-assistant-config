@@ -1,5 +1,7 @@
 ---
-description: Send a notification when the dryer is done
+description: >
+  Manage the dryer notification: send it when the dryer is done, clear it
+  from our phones once the dryer door has been opened.
 alias: notification_dryer_done
 mode: single
 id: 671e238e-50a9-491c-85a6-d2ce824d9745
@@ -8,16 +10,39 @@ trigger:
   - trigger: numeric_state
     entity_id: sensor.aeg_droger_timetoend
     below: 1
+    id: done
 
-condition:
+  - trigger: state
+    entity_id: binary_sensor.aeg_droger_doorstate
+    from: "off"
+    to: "on"
+    id: door_opened
+
+action:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: door_opened
+        sequence:
+          - repeat:
+              for_each:
+                - notify.mobile_app_marvins_iphone_13
+                - notify.mobile_app_iphone_van_l_a
+              sequence:
+                - action: "{{ repeat.item }}"
+                  continue_on_error: true
+                  data:
+                    message: "clear_notification"
+                    data:
+                      tag: dryer_done
+          - stop: "Notification cleared"
+
   - alias: "Ignore the first reading after a restart or an unavailable blip"
     condition: template
     value_template: >
-      {{ trigger.platform == 'numeric_state'
-         and trigger.from_state is not none
+      {{ trigger.from_state is not none
          and is_number(trigger.from_state.state) }}
 
-action:
   - action: script.send_notification
     data:
       receivers:
@@ -26,3 +51,4 @@ action:
       emoji: "💨"
       message: >
         De droger is klaar
+      tag: dryer_done
