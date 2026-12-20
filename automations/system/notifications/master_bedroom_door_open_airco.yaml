@@ -2,7 +2,8 @@
 description: >
   Nudge us to close the master bedroom door when it has been open for a while
   with the airco running — the automation deliberately does not turn the airco
-  off itself, that would flip-flop modes and flood the Onecta API
+  off itself, that would flip-flop modes and flood the Onecta API. The nudge
+  is cleared from our phones once the door is closed or the airco stops.
 alias: system_notifications_masterbedroom_door_open_airco
 mode: single
 max_exceeded: silent
@@ -55,3 +56,32 @@ action:
       message: >-
         De airco op de grote slaapkamer draait, maar de deur staat open.
         Doe de deur dicht om de koelte binnen te houden.
+      tag: master_bedroom_door_open_airco
+
+  # Waiting inside this run keeps last_triggered = the nudge, so the hourly
+  # throttle above stays intact
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: binary_sensor.master_bedroom_door_open
+        to: "off"
+      - trigger: state
+        entity_id: climate.airco_master_bedroom
+        not_to:
+          - "cool"
+          - "dry"
+          - "heat"
+          - "heat_cool"
+    timeout:
+      hours: 12
+
+  - repeat:
+      for_each:
+        - notify.mobile_app_marvins_iphone_13
+        - notify.mobile_app_iphone_van_l_a
+      sequence:
+        - action: "{{ repeat.item }}"
+          continue_on_error: true
+          data:
+            message: "clear_notification"
+            data:
+              tag: master_bedroom_door_open_airco
