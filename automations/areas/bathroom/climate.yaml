@@ -15,7 +15,6 @@ trigger:
     entity_id:
       - input_select.bathroom_room_mode
       - binary_sensor.everyone_left_home
-      - binary_sensor.house_mode_someone_just_awake
     from: ~
 
   - trigger: state
@@ -66,18 +65,6 @@ action:
             state: "on"
         sequence:
           - *turn_down
-
-      - alias: "Turn up the heating in the morning"
-        conditions:
-          - condition: state
-            entity_id: binary_sensor.house_mode_someone_just_awake
-            state: "on"
-          - condition: time
-            after: "06:30:00"
-            before: "08:00:00"
-        sequence:
-          - *turn_on
-          - *turn_up
 
       - alias: "Turn up the heating in the evening"
         conditions:

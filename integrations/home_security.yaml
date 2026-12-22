@@ -38,7 +38,7 @@ input_boolean:
 
   home_security_night_manual_suppressed:
     name: Home Security Night Manual Suppressed
-    icon: mdi:weather-night-off
+    icon: mdi:sleep-off
 
   home_security_automatic_arm:
     name: Home Security Automatic Arm

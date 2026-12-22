@@ -34,9 +34,5 @@ cards:
                       - name: Dicht
                         entity: scene.smallbedroom_cover_closed
 
-      - type: horizontal-stack
-        cards:
-          - type: tile
-            entity: binary_sensor.presence_small_bedroom
-          - type: tile
-            entity: binary_sensor.smallbedroom_door_open
+      - type: tile
+        entity: binary_sensor.smallbedroom_door_open
