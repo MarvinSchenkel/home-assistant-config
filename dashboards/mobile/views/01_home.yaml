@@ -172,39 +172,6 @@ cards:
           - entity: sensor.home_security_open_zones
           - entity: sensor.home_security_degraded_sensors
 
-      - type: "horizontal-stack"
-        cards:
-          - type: conditional
-            conditions:
-              - condition: state
-                entity: media_player.mass_all_devices_beta
-                state_not: "unavailable"
-            card:
-              type: custom:mini-media-player
-              entity: media_player.mass_all_devices_beta
-              info: short
-              artwork: cover
-              hide:
-                source: true
-                power: true
-                icon: true
-                name: true
-          - type: conditional
-            conditions:
-              - condition: state
-                entity: media_player.mass_all_devices
-                state_not: "unavailable"
-            card:
-              type: custom:mini-media-player
-              entity: media_player.mass_all_devices
-              info: short
-              artwork: cover
-              hide:
-                source: true
-                power: true
-                icon: true
-                name: true
-
       - type: markdown
         card_mod:
           style: |
