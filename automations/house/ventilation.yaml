@@ -62,6 +62,9 @@ trigger:
       - timer.house_ventilation_oven_runon
       - timer.house_ventilation_sauna_runon
       - timer.house_ventilation_wc_runon
+    # Only real state changes: bathroom_humidity_high carries the live humidity
+    # as an attribute, so without this every reading runs the automation.
+    to: null
 
   - trigger: time_pattern
     minutes: "/15"
