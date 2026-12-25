@@ -12,12 +12,12 @@ trigger:
 
   - trigger: numeric_state
     entity_id:
-      - sensor.sun_elevation
+      - sensor.sun_solar_elevation
     below: 0
 
   - trigger: numeric_state
     entity_id:
-      - sensor.sun_elevation
+      - sensor.sun_solar_elevation
     above: 0
 
   - trigger: state
@@ -51,7 +51,7 @@ action:
       - conditions:
           - condition: numeric_state
             entity_id:
-              - sensor.sun_elevation
+              - sensor.sun_solar_elevation
             below: 0
           - not:
               - condition: state

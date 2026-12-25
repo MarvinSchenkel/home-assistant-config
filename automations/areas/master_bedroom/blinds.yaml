@@ -48,12 +48,12 @@ trigger:
 
   - trigger: numeric_state
     entity_id:
-      - sensor.sun_elevation
+      - sensor.sun_solar_elevation
     below: 1.0
 
   - trigger: numeric_state
     entity_id:
-      - sensor.sun_elevation
+      - sensor.sun_solar_elevation
     above: 1.0
 
   - trigger: time
@@ -210,7 +210,7 @@ action:
             conditions:
               - condition: numeric_state
                 entity_id:
-                  - sensor.sun_elevation
+                  - sensor.sun_solar_elevation
                 below: 1.0
               - condition: time
                 after: "19:00:00"
