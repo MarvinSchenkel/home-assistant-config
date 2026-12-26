@@ -1,5 +1,5 @@
-path: smallbedroom
-title: Slaapkamer Zoey
+path: slaapkamer_saar
+title: Slaapkamer Saar
 icon: "mdi:koala"
 cards:
   - type: vertical-stack
@@ -13,12 +13,12 @@ cards:
               box-shadow: none;
             }
         content: >
-          ## Slaapkamer Zoey
+          ## Slaapkamer Saar
 
       - type: horizontal-stack
         cards:
           - type: tile
-            entity: input_select.smallbedroom_current_cover_scene
+            entity: input_select.slaapkamer_saar_current_cover_scene
             icon: "mdi:blinds"
             tap_action:
               action: fire-dom-event
@@ -30,9 +30,9 @@ cards:
                     type: entities
                     entities:
                       - name: Open
-                        entity: scene.smallbedroom_cover_open
+                        entity: scene.slaapkamer_saar_cover_open
                       - name: Dicht
-                        entity: scene.smallbedroom_cover_closed
+                        entity: scene.slaapkamer_saar_cover_closed
 
       - type: tile
-        entity: binary_sensor.smallbedroom_door_open
+        entity: binary_sensor.slaapkamer_saar_door_open

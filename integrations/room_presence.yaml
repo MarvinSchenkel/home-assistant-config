@@ -35,7 +35,7 @@ binary_sensor:
     entities:
       - binary_sensor.pir_hall_upstairs
       - binary_sensor.presence_bathroom_door
-      - binary_sensor.presence_smallbedroom_door
+      - binary_sensor.presence_slaapkamer_saar_door
       - binary_sensor.presence_master_bedroom_door
 
   - platform: group

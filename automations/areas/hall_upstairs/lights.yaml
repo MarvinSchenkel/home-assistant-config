@@ -30,10 +30,10 @@ variables:
       alias: "Is Saar's door closed?"
       or:
         - condition: state
-          entity_id: binary_sensor.smallbedroom_door_open
+          entity_id: binary_sensor.slaapkamer_saar_door_open
           state: "off"
         - condition: state
-          entity_id: binary_sensor.smallbedroom_door_open
+          entity_id: binary_sensor.slaapkamer_saar_door_open
           state: "on"
           for:
             minutes: 2
@@ -100,13 +100,13 @@ trigger:
 
   - trigger: state
     entity_id:
-      - binary_sensor.smallbedroom_door_open
+      - binary_sensor.slaapkamer_saar_door_open
       - binary_sensor.master_bedroom_door_open
     to: "off"
 
   - trigger: state
     entity_id:
-      - binary_sensor.smallbedroom_door_open
+      - binary_sensor.slaapkamer_saar_door_open
       - binary_sensor.master_bedroom_door_open
     to: "on"
     for:

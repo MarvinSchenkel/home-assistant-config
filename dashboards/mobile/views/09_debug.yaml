@@ -127,8 +127,8 @@ cards:
                 name: Tuin
                 state_content: last-changed
               - type: tile
-                entity: binary_sensor.smallbedroom_door_open
-                name: Slaapkamer Zoey
+                entity: binary_sensor.slaapkamer_saar_door_open
+                name: Slaapkamer Saar
                 state_content: last-changed
               - type: tile
                 entity: binary_sensor.bathroom_door_open
