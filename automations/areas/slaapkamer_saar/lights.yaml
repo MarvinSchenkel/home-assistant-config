@@ -1,5 +1,5 @@
 ---
-alias: areas_small_bedroom_lights
+alias: areas_slaapkamer_saar_lights
 description: >
   Turns the light in Saar's bedroom off once it has been on for an hour, so it does
   not stay on when it is forgotten.
@@ -9,7 +9,7 @@ mode: single
 triggers:
   # A restart or automation reload starts the hour again
   - trigger: state
-    entity_id: light.kleine_slaapkamer
+    entity_id: light.slaapkamer_saar
     to: "on"
     for:
       hours: 1
@@ -18,6 +18,6 @@ actions:
   - alias: "Turn the bedroom light off"
     action: light.turn_off
     target:
-      entity_id: light.kleine_slaapkamer
+      entity_id: light.slaapkamer_saar
     data:
       transition: 5

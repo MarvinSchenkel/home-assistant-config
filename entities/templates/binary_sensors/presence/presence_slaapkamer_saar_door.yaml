@@ -4,11 +4,11 @@
 # detected when someone does not close the door
 triggers:
   - trigger: state
-    entity_id: binary_sensor.smallbedroom_door_open
+    entity_id: binary_sensor.slaapkamer_saar_door_open
     to: "on"
 
 binary_sensor:
-  - name: presence_smallbedroom_door
+  - name: presence_slaapkamer_saar_door
     unique_id: 96eee21a-6db4-4594-8eda-eb45c425f133
     auto_off: 10
     state: "on"
