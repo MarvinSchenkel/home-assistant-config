@@ -71,8 +71,8 @@ trigger:
     minutes: "50"
 
   - trigger: state
-    entity_id: input_boolean.mancave_climate_manual_control
-    to: "off"
+    entity_id: timer.mancave_climate_manual_control
+    to: idle
 
 variables:
   room_temp_entity: sensor.pir_mancave_temperature
@@ -240,8 +240,8 @@ action:
       - alias: "Leave the airco alone while it is manually controlled"
         conditions:
           - condition: state
-            entity_id: input_boolean.mancave_climate_manual_control
-            state: "on"
+            entity_id: timer.mancave_climate_manual_control
+            state: [active, paused]
         sequence:
           - stop: "Airco is manually controlled"
 

@@ -100,16 +100,14 @@ cards:
           - type: vertical-stack
             cards: []
 
-      - type: horizontal-stack
-        cards:
-          - type: tile
-            entity: input_boolean.mancave_climate_manual_control
-            icon: "mdi:air-conditioner"
-            name: Handmatig airco
-            tap_action:
-              action: toggle
-            icon_tap_action:
-              action: more-info
-          - type: tile
-            entity: timer.mancave_climate_manual_control
-            name: Verloopt over
+      - type: tile
+        entity: timer.mancave_climate_manual_control
+        icon: "mdi:air-conditioner"
+        name: Handmatig airco
+        tap_action:
+          action: perform-action
+          perform_action: script.toggle_climate_override
+          data:
+            override_timer: timer.mancave_climate_manual_control
+        icon_tap_action:
+          action: more-info
