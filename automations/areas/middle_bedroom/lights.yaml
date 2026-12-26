@@ -1,0 +1,23 @@
+---
+alias: areas_middle_bedroom_lights
+description: >
+  Turns the light in Zoey's bedroom off once it has been on for an hour, so it does
+  not stay on when it is forgotten.
+id: cb859755-cd3e-4c15-9d94-6e878cf35f40
+mode: single
+
+triggers:
+  # A restart or automation reload starts the hour again
+  - trigger: state
+    entity_id: light.logeerkamer
+    to: "on"
+    for:
+      hours: 1
+
+actions:
+  - alias: "Turn the bedroom light off"
+    action: light.turn_off
+    target:
+      entity_id: light.logeerkamer
+    data:
+      transition: 5
