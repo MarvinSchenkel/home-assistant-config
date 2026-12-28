@@ -78,6 +78,17 @@ action:
         sequence:
           - *turn_off
 
+      # Otherwise an offline camera counts as daylight and turns the light off at night
+      - alias: "Leave the light as it is while the doorbell camera is offline"
+        conditions:
+          - condition: state
+            entity_id: binary_sensor.g4_doorbell_is_dark
+            state:
+              - "unavailable"
+              - "unknown"
+        sequence:
+          - stop: "It is unknown whether it is dark"
+
       - alias: "Very subtly change the lights when a light schedule change is detected."
         conditions:
           - *condition_is_dark

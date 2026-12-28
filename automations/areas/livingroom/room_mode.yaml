@@ -7,21 +7,23 @@ mode: queued
 id: 775a9a3e-558d-4030-97a9-fe9f4eb24c99
 
 trigger:
-  - trigger: state
+  # last_changed instead of for: a restart drops a running for, and then the
+  # room stayed on Net wakker
+  - trigger: template
     id: "net_wakker_40m"
-    entity_id:
-      - input_select.livingroom_room_mode
-    to: "Net wakker"
-    for:
-      minutes: 40
+    value_template: >-
+      {{ is_state("input_select.livingroom_room_mode", "Net wakker")
+         and now() - states.input_select.livingroom_room_mode.last_changed
+             > timedelta(minutes=40) }}
 
-  - trigger: state
+  # last_changed instead of for: a restart drops a running for, and then the
+  # living room stayed awake all night
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.presence_livingroom", "off")
+         and now() - states.binary_sensor.presence_livingroom.last_changed
+             > timedelta(minutes=60) }}
     id: "presence_off_1h"
-    entity_id:
-      - binary_sensor.presence_livingroom
-    to: "off"
-    for:
-      minutes: 60
 
   - trigger: state
     id: "presence_detected"

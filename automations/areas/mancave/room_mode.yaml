@@ -5,13 +5,14 @@ mode: queued
 id: 434c6fd5-646d-4ee3-85ff-3c162d246ff8
 
 trigger:
-  - trigger: state
+  # last_changed instead of for: a restart drops a running for, and then the
+  # room stayed on Net wakker
+  - trigger: template
     id: "net_wakker_40m"
-    entity_id:
-      - input_select.mancave_room_mode
-    to: "Net wakker"
-    for:
-      minutes: 40
+    value_template: >-
+      {{ is_state("input_select.mancave_room_mode", "Net wakker")
+         and now() - states.input_select.mancave_room_mode.last_changed
+             > timedelta(minutes=40) }}
 
 variables:
   anchors:

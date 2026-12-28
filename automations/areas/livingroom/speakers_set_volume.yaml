@@ -29,6 +29,10 @@ triggers:
   - trigger: state
     entity_id:
       - media_player.living_room_android
+    # A TV that comes back from offline must not reset a volume set by hand
+    not_from:
+      - unavailable
+      - unknown
     to:
       - "on"
       - "off"

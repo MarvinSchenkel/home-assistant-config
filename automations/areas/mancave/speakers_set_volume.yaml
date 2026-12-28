@@ -48,11 +48,12 @@ triggers:
     entity_id: binary_sensor.presence_mancave
     to: "on"
 
-  - trigger: state
-    entity_id: binary_sensor.presence_mancave
-    to: "off"
-    for:
-      seconds: 300
+  # last_changed instead of for: as a restart drops a running for.
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.presence_mancave", "off")
+         and now() - states.binary_sensor.presence_mancave.last_changed
+             > timedelta(minutes=5) }}
 
 conditions:
   - alias: "Only control the volume when we are automating the music"

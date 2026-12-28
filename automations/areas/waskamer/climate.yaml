@@ -83,6 +83,17 @@ variables:
   landing_temp: "{{ states(landing_temp_entity) | float(0) }}"
   hall_down_temp: "{{ states(hall_down_temp_entity) | float(0) }}"
   outdoor_temp: "{{ states(outdoor_temp_entity) | float(0) }}"
+  # After a restart or a short sensor dropout; past 30 minutes the cascade decides again
+  temperature_missing: >-
+    {% set ns = namespace(missing=false) %}
+    {% for sensor in [hall_down_temp_entity, landing_temp_entity, outdoor_temp_entity] %}
+      {% if not has_value(sensor)
+            and (states[sensor] is none
+                 or now() - states[sensor].last_changed < timedelta(minutes=30)) %}
+        {% set ns.missing = true %}
+      {% endif %}
+    {% endfor %}
+    {{ ns.missing }}
   # heat excluded on purpose: a manual heat choice is never ours to stop
   airco_compressor_active: "{{ states(airco_entity) in ['cool', 'dry'] }}"
   available_surplus: >-
@@ -92,12 +103,16 @@ variables:
        + (own_draw if is_state(airco_entity, 'cool') else 0) }}
   # Lowest fleet priority: reserve headroom for both the office and the bedroom.
   # 10-min last_changed window = the office's own work-break debounce, keep in sync
+  # A restart re-stamps last_changed too; that is no work break
   mancave_hungry: >-
     {{ is_state('climate.ac_mancave', 'off')
        and states('sensor.pir_mancave_temperature') | float(0) >= 24.5
        and (is_state('binary_sensor.marvin_is_working', 'on')
-            or now() - states.binary_sensor.marvin_is_working.last_changed
-               < timedelta(minutes=10)) }}
+            or (now() - states.binary_sensor.marvin_is_working.last_changed
+                  < timedelta(minutes=10)
+                and states.binary_sensor.marvin_is_working.last_changed
+                    - states.automation.areas_waskamer_climate.last_changed
+                  > timedelta(minutes=5))) }}
   # No reserve while the bedroom sleeps/naps — its cascade can't claim then
   bedroom_hungry: >-
     {{ is_state('climate.airco_master_bedroom', 'off')
@@ -217,6 +232,14 @@ action:
             state: "on"
         sequence:
           - stop: "Airco is manually controlled"
+
+      # Without a reading the temperature counts as 0, which would stop a running airco
+      - alias: "Leave the airco alone while a temperature is briefly missing"
+        conditions:
+          - condition: template
+            value_template: "{{ temperature_missing }}"
+        sequence:
+          - stop: "No temperature reading yet"
 
       - alias: "House-cool — pour surplus coolth down the stairwell"
         conditions:

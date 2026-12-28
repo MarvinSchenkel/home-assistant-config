@@ -5,13 +5,20 @@ mode: queued
 id: 832b7346-eeb2-4d61-a8cf-c6273f9300d9
 
 trigger:
+  # An oven that comes back online while still hot is no news
   - trigger: state
     entity_id: sensor.combioven_voorverwarming_voltooid
     to: "present"
+    not_from:
+      - unavailable
+      - unknown
     id: "combioven"
   - trigger: state
     entity_id: sensor.stoomoven_voorverwarming_voltooid
     to: "present"
+    not_from:
+      - unavailable
+      - unknown
     id: "stoomoven"
 
 action:

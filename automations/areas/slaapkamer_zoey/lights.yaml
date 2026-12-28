@@ -7,10 +7,21 @@ id: cb859755-cd3e-4c15-9d94-6e878cf35f40
 mode: single
 
 triggers:
-  # A restart or automation reload starts the hour again
   - trigger: state
     entity_id: light.slaapkamer_zoey
     to: "on"
+    for:
+      hours: 1
+
+  # A restart or automation reload drops the running hour above. The restart also
+  # re-stamps last_changed, so this check then counts a new hour
+  - trigger: time_pattern
+    minutes: "/10"
+
+conditions:
+  - condition: state
+    entity_id: light.slaapkamer_zoey
+    state: "on"
     for:
       hours: 1
 

@@ -55,6 +55,10 @@ trigger:
     to: "off"
     id: manual_off
 
+  - trigger: homeassistant
+    event: start
+    id: startup
+
   - trigger: event
     event_type: timer.finished
     event_data:
@@ -121,6 +125,22 @@ action:
         conditions:
           - condition: trigger
             id: manual_off
+        sequence:
+          - action: script.manual_control_deactivate
+            data:
+              helper: livingroom_manual_control
+
+      # timer.finished then fires before the automations listen
+      - alias: "Release manual control when the timer ran out during a restart"
+        conditions:
+          - condition: trigger
+            id: startup
+          - condition: state
+            entity_id: input_boolean.livingroom_manual_control
+            state: "on"
+          - condition: state
+            entity_id: timer.livingroom_manual_control
+            state: "idle"
         sequence:
           - action: script.manual_control_deactivate
             data:

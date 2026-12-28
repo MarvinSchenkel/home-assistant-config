@@ -11,6 +11,7 @@ trace:
 triggers:
   - trigger: homeassistant
     event: start
+    id: resync
 
   - trigger: state
     entity_id: binary_sensor.presence_mancave
@@ -93,6 +94,13 @@ actions:
                 state: "off"
                 for:
                   seconds: 300
+              # A restart re-stamps last_changed, so the boot run takes an empty room as empty
+              - and:
+                  - condition: trigger
+                    id: resync
+                  - condition: state
+                    entity_id: binary_sensor.presence_mancave
+                    state: "off"
               - *condition_asleep
           - alias: "And it is currently showing"
             condition: template

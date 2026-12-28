@@ -7,9 +7,11 @@ id: e6d6d7bc-5ad6-493a-878c-9209248e6ee3
 trigger:
   - trigger: homeassistant
     event: start
+    id: resync
 
   - trigger: event
     event_type: automation_reloaded
+    id: resync
 
   - trigger: state
     entity_id:
@@ -30,11 +32,20 @@ variables:
   anchors:
     - &condition_no_presence
       alias: "Nobody has been in the living room for a while"
-      condition: state
-      entity_id: binary_sensor.presence_livingroom
-      state: "off"
-      for:
-        minutes: 10
+      condition: or
+      conditions:
+        - condition: state
+          entity_id: binary_sensor.presence_livingroom
+          state: "off"
+          for:
+            minutes: 10
+        # A restart re-stamps last_changed, so the boot run takes an empty room as empty
+        - and:
+            - condition: trigger
+              id: resync
+            - condition: state
+              entity_id: binary_sensor.presence_livingroom
+              state: "off"
 
     - &set_brightness
       action: number.set_value
