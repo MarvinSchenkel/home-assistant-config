@@ -1,26 +1,54 @@
 ---
-description: Mark person as just left based on the device tracker
+description: >
+  Mark person as just left based on the device tracker. Also when the tracker
+  was offline in between or when they left during a restart, otherwise they
+  stay home and the alarm never arms. Those two wait 5 minutes first, as a
+  tracker that just came back can briefly read not_home.
 alias: presence_just_left
-mode: queued
+# Parallel so the wait after a start never holds up someone leaving
+mode: parallel
 id: 388b4902-87a3-4312-9f98-5a81fd720a9c
 
 trigger:
   - trigger: state
-    entity_id: person.marvin
+    entity_id: &people
+      - person.marvin
+      - person.laura
     from: "home"
     to: "not_home"
   - trigger: state
-    entity_id: person.laura
-    from: "home"
+    entity_id: *people
     to: "not_home"
+    for:
+      minutes: 5
+  - trigger: homeassistant
+    id: startup
+    event: start
 
 action:
+  - if:
+      - condition: trigger
+        id: startup
+    then:
+      - delay:
+          minutes: 5
+  - variables:
+      home: ["Thuis", "Net thuis"]
+      dropdowns: >-
+        {% set people = ['person.marvin', 'person.laura']
+           if trigger.id == 'startup' else [trigger.entity_id] %}
+        {% set ns = namespace(ids=[]) %}
+        {% for person in people %}
+          {% set dropdown = 'input_select.' ~ person.split('.')[1] ~ '_status_dropdown' %}
+          {% if is_state(person, 'not_home') and states(dropdown) in home %}
+            {% set ns.ids = ns.ids + [dropdown] %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.ids }}
+  - condition: template
+    value_template: "{{ dropdowns | count > 0 }}"
   - action: input_select.select_option
+    target:
+      entity_id: "{{ dropdowns }}"
     data:
-      entity_id: >
-        {% if trigger.entity_id == 'person.marvin' %}
-          input_select.marvin_status_dropdown
-        {% else %}
-          input_select.laura_status_dropdown
-        {% endif %}
       option: Net weg

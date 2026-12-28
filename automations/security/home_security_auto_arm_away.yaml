@@ -4,8 +4,17 @@ description: Automatically arm away when everyone leaves
 mode: queued
 id: c1b7a4df-7d7f-48d0-8bf0-58f4e4d22101
 trigger:
+  # Only a real departure lifts a manual disarm. Right away, as a restart within
+  # the 2 minutes below would lose it; a template reload (unavailable to on) is none
   - trigger: state
     id: new_cycle
+    entity_id: binary_sensor.everyone_left_home
+    from: "off"
+    to: "on"
+  # No from here: arming must also work after a reload, and the script still
+  # respects a manual disarm
+  - trigger: state
+    id: everyone_left
     entity_id: binary_sensor.everyone_left_home
     to: "on"
     for:
@@ -37,6 +46,7 @@ action:
       - action: input_boolean.turn_off
         target:
           entity_id: input_boolean.home_security_away_manual_suppressed
+      - stop: "Arming follows once everyone has been gone for 2 minutes"
   - if:
       - condition: trigger
         id:
