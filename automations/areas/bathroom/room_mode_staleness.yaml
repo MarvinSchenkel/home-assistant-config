@@ -1,6 +1,9 @@
 ---
 alias: areas_bathroom_room_mode_staleness
-description: Reset stale room modes in the bathroom
+description: >
+  Reset stale room modes in the bathroom. Polls on purpose instead of
+  triggering on the room modes: areas_bathroom_room_mode already acts on every
+  change, this only catches what it missed (e.g. a restart during Spa)
 mode: single
 id: 62333f07-0bd3-442f-b180-d43667ba9462
 
