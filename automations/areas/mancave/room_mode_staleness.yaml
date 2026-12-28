@@ -1,6 +1,8 @@
 ---
 alias: areas_mancave_room_mode_staleness
-description: Reset stale room modes in the mancave
+description: >
+  Reset stale room modes in the mancave. The room mode itself is polled on
+  purpose, so a mode picked by hand is not undone right away
 mode: single
 id: 89c8727d-ab33-45f0-aaf3-7efa6a5147f5
 
@@ -22,6 +24,9 @@ action:
             state: "Slaap"
           - condition: time
             after: "10:00:00"
+          # Not in the evening: Slaap picked for the night must stay (also for the night alarm)
+          - condition: time
+            before: "18:00:00"
           - condition: state
             entity_id: binary_sensor.presence_mancave
             state: "off"
