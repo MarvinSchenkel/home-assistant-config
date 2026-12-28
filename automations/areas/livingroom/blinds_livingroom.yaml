@@ -15,9 +15,11 @@ id: 3b9ac19f-e963-4f1d-9ef8-a6fd0c4ebc5c
 trigger:
   - trigger: homeassistant
     event: start
+    id: resync
 
   - trigger: event
     event_type: automation_reloaded
+    id: resync
 
   - trigger: state
     entity_id:
@@ -39,12 +41,12 @@ trigger:
 
   # Re-evaluate once the wind has been calm for 10 min, so the screen can
   # redeploy for the sun after a gust without us polling for it.
-  - trigger: state
-    entity_id:
-      - binary_sensor.weather_can_close_sunscreen
-    to: "on"
-    for:
-      minutes: 10
+  # last_changed instead of for: as a restart drops a running for.
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.weather_can_close_sunscreen", "on")
+         and now() - states.binary_sensor.weather_can_close_sunscreen.last_changed
+             > timedelta(minutes=10) }}
 
   - trigger: state
     entity_id:
@@ -76,6 +78,10 @@ trigger:
   - trigger: state
     entity_id: media_player.living_room_android
     to: "off"
+    # A TV that comes back from offline was not turned off just now
+    not_from:
+      - unavailable
+      - unknown
     for:
       minutes: 1
 
@@ -215,12 +221,21 @@ action:
                     below: sensor.current_temperature
               - and:
                   - not:
-                      - condition: state
-                        entity_id:
-                          - binary_sensor.weather_can_close_sunscreen
-                        state: "on"
-                        for:
-                          minutes: 10
+                      - or:
+                          - condition: state
+                            entity_id:
+                              - binary_sensor.weather_can_close_sunscreen
+                            state: "on"
+                            for:
+                              minutes: 10
+                          # A restart re-stamps the calm timer, so a resync trusts the current state
+                          - and:
+                              - condition: trigger
+                                id: resync
+                              - condition: state
+                                entity_id:
+                                  - binary_sensor.weather_can_close_sunscreen
+                                state: "on"
                   - condition: state
                     entity_id:
                       - binary_sensor.sun_should_close_south_blinds

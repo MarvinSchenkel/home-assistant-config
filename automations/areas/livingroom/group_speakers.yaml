@@ -20,14 +20,19 @@ trigger:
     entity_id:
       - media_player.living_room_android
     to: "off"
+    # A TV that comes back from offline was not turned off just now
+    not_from:
+      - unavailable
+      - unknown
     for:
       minutes: 2
 
-  - trigger: state
-    entity_id: binary_sensor.presence_livingroom
-    to: "off"
-    for:
-      seconds: 900
+  # last_changed instead of for: as a restart drops a running for.
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.presence_livingroom", "off")
+         and now() - states.binary_sensor.presence_livingroom.last_changed
+             > timedelta(minutes=15) }}
 
   - trigger: state
     entity_id: binary_sensor.presence_livingroom
