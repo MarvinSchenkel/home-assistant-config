@@ -1,7 +1,8 @@
 ---
 description: >
   Warm up the espresso machine 10 minutes after the first person comes
-  downstairs in the morning
+  downstairs in the morning. A one-time start: the machine and everyone_left_home
+  are no triggers on purpose, or it would switch back on after we turn it off
 alias: areas_kitchen_coffee_machine
 mode: single
 id: d6d17c78-edc4-4eae-944f-e4dd4df60d2a
