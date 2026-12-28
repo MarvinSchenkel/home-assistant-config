@@ -67,6 +67,10 @@ variables:
         operation: unjoin
         target_player: !input target_media_player
 
+trigger_variables:
+  presence_entity: !input presence_entity
+  no_presence_wait: !input no_presence_wait
+
 trigger:
   - trigger: state
     entity_id: !input presence_entity
@@ -75,11 +79,12 @@ trigger:
   - trigger: state
     entity_id: !input custom_state_triggers
 
-  - trigger: state
-    entity_id: !input presence_entity
-    to: "off"
-    for:
-      seconds: !input no_presence_wait
+  # last_changed instead of for: as a restart drops a running for.
+  - trigger: template
+    value_template: >-
+      {{ is_state(presence_entity, "off")
+         and now() - states[presence_entity].last_changed
+             > timedelta(seconds=no_presence_wait) }}
 
   - trigger: state
     entity_id:
