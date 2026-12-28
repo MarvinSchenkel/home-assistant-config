@@ -6,6 +6,8 @@ description: >-
   waking up, when all lights are turned off or when the expiry timer finishes.
   setting_manual_lights is no trigger on purpose: this records button presses,
   and switching that setting is not one.
+  The helper itself is no trigger either: it is only checked at startup, for a
+  timer that ran out during a restart.
 mode: queued
 id: c25ab48d-d46a-4339-979f-8fb58f54f784
 trace:
