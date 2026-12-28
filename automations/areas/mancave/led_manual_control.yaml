@@ -26,11 +26,12 @@ trigger:
     to: "Slaap"
     id: reset
 
-  - trigger: state
-    entity_id: binary_sensor.presence_mancave
-    to: "off"
-    for:
-      minutes: 30
+  # last_changed instead of for: as a restart drops a running for.
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.presence_mancave", "off")
+         and now() - states.binary_sensor.presence_mancave.last_changed
+             > timedelta(minutes=30) }}
     id: reset
 
 action:

@@ -10,11 +10,12 @@ mode: queued
 id: 767afcf1-00f6-40c2-97fc-75f63741e426
 
 trigger:
-  - trigger: state
-    entity_id: binary_sensor.presence_mancave
-    to: "off"
-    for:
-      minutes: 30
+  # last_changed instead of for: as a restart drops a running for.
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.presence_mancave", "off")
+         and now() - states.binary_sensor.presence_mancave.last_changed
+             > timedelta(minutes=30) }}
     id: start
 
   - trigger: state
@@ -24,6 +25,9 @@ trigger:
 
   - trigger: state
     entity_id: sensor.minty_last_clean_end
+    not_to:
+      - unavailable
+      - unknown
     id: start
 
   - trigger: time
@@ -81,11 +85,12 @@ action:
           - condition: state
             entity_id: vacuum.minty
             state: "docked"
+          # An unavailable end time says nothing, so wait until it is back
           - alias: "Not cleaned yet today"
             condition: template
             value_template: >
               {% set last = as_datetime(states("sensor.minty_last_clean_end")) %}
-              {{ last is none or (last | as_local).date() < now().date() }}
+              {{ last is not none and (last | as_local).date() < now().date() }}
         sequence:
           - action: vacuum.start
             target:
