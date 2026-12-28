@@ -4,6 +4,8 @@ description: >-
   Marks the master bedroom lights as manually controlled when a bedside button
   is used during sleep, so the lights automation leaves them alone. Resets on
   waking up, when all lights are turned off or when the expiry timer finishes.
+  setting_manual_lights is no trigger on purpose: this records button presses,
+  and switching that setting is not one.
 mode: queued
 id: c25ab48d-d46a-4339-979f-8fb58f54f784
 trace:
