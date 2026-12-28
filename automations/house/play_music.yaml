@@ -11,6 +11,8 @@ trigger:
   - trigger: state
     entity_id:
       - binary_sensor.presence_house
+    # Not from unavailable: a template reload would restart music stopped by hand
+    from: "off"
     to: "on"
 
   - trigger: state
@@ -19,11 +21,12 @@ trigger:
     for:
       seconds: 15
 
-  - trigger: state
-    entity_id: binary_sensor.presence_house
-    to: "off"
-    for:
-      seconds: 900
+  # last_changed instead of for: as a restart drops a running for.
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.presence_house", "off")
+         and now() - states.binary_sensor.presence_house.last_changed
+             > timedelta(minutes=15) }}
 
   - trigger: homeassistant
     event: start
