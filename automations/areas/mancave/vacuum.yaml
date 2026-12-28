@@ -3,7 +3,8 @@ description: >
   Let Minty clean the mancave once a day while it is empty and Marvin is not
   working, also while the alarm is armed. Never start while Saar naps
   (master bedroom in Dutje), send Minty back to the dock when a nap starts,
-  and catch up once the nap ends.
+  and catch up once the nap ends. Minty is no trigger on purpose: Minty docks
+  before the end time of the clean is updated, so a second clean could start.
 alias: areas_mancave_vacuum
 mode: queued
 id: 767afcf1-00f6-40c2-97fc-75f63741e426

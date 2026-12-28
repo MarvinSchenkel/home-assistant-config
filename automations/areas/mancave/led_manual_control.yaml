@@ -4,6 +4,7 @@ description: >-
   Marks the mancave LED strip as manually controlled when someone picks a
   preset, so the lights automation keeps that preset (also in Stream mode).
   Resets when the room goes to sleep or has been empty for 30 minutes.
+  The boolean itself is no trigger on purpose: this automation sets it.
 mode: queued
 id: 7d0f3c5e-2b8a-4f61-9e47-1a6c2d8b5f93
 trace:

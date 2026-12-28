@@ -4,6 +4,8 @@ description: >
   Control the blinds in the mancave (which are facing south) by using
    - Sun elevation
    - The solar panels (indicating a hot day)
+  The current cover scene is no trigger on purpose: this automation sets it
+  itself, and a scene picked by hand would be undone right away.
 mode: queued
 max_exceeded: silent
 id: c5bc22e2-4499-4fb6-9ff1-1985efa93118
@@ -56,6 +58,28 @@ trigger:
     to: "off"
     for:
       minutes: 5
+
+  # Same delays as sun_should_close_south_blinds, so a passing cloud does not move the blinds
+  - trigger: state
+    entity_id: binary_sensor.sun_hot
+    from: "off"
+    to: "on"
+    for:
+      minutes: 5
+    id: sun_hot_change
+
+  - trigger: state
+    entity_id: binary_sensor.sun_hot
+    from: "on"
+    to: "off"
+    for:
+      minutes: 20
+    id: sun_hot_change
+
+  - trigger: numeric_state
+    entity_id:
+      - sensor.sun_solar_elevation
+    below: 52
 
   - trigger: numeric_state
     entity_id:
@@ -186,6 +210,16 @@ action:
             state: "on"
         sequence:
           - stop: "Mancave blinds are manually overridden"
+
+      - alias: "The sun on the screen only matters while working"
+        conditions:
+          - condition: trigger
+            id: sun_hot_change
+          - condition: state
+            entity_id: binary_sensor.marvin_is_working
+            state: "off"
+        sequence:
+          - stop: "Nobody is working at the screen"
 
       - alias: "TV is on or sun is hot -> Fully closed"
         conditions:
