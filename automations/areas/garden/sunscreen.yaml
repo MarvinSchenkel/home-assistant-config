@@ -7,6 +7,8 @@ description: >
     - Only redeploy for sun once the wind has been calm for 10 min, so a
       gust does not bounce the screen down and straight back up
     - The manual control switch (weather retract always wins over it)
+  The current cover scene is no trigger on purpose: this automation sets it
+  itself, and a scene picked by hand would be undone right away.
 mode: queued
 max_exceeded: silent
 id: 028db081-471a-4fee-8373-844eca4943a9
@@ -49,6 +51,12 @@ trigger:
     at: "03:00:00"
     id: "reset"
 
+  - trigger: state
+    entity_id: input_boolean.sunscreen_manual_control
+    from: "on"
+    to: "off"
+    id: manual_off
+
 variables:
   anchors:
     - &sunscreen_up
@@ -87,6 +95,16 @@ action:
           - action: input_boolean.turn_off
             target:
               entity_id: input_boolean.sunscreen_manual_control
+
+      # Moving the screen at 03:00 makes noise and sends a notification
+      - alias: "The nightly manual control reset does not move the screen"
+        conditions:
+          - condition: trigger
+            id: manual_off
+          - condition: time
+            before: "05:00:00"
+        sequence:
+          - stop: "The next sun or wind change moves the screen"
 
       - alias: "Stop automating the screen when manual control is on"
         conditions:
