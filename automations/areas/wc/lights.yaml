@@ -14,11 +14,20 @@ variables:
 
     - &condition_no_presence_detected
       alias: "No presence has been detected for a while"
-      condition: state
-      entity_id: binary_sensor.presence_wc
-      state: "off"
-      for:
-        seconds: 90
+      condition: or
+      conditions:
+        - condition: state
+          entity_id: binary_sensor.presence_wc
+          state: "off"
+          for:
+            seconds: 90
+        # A restart re-stamps last_changed, so the boot run takes an empty room as empty
+        - and:
+            - condition: trigger
+              id: resync
+            - condition: state
+              entity_id: binary_sensor.presence_wc
+              state: "off"
 
     - &condition_light_schedule_change
       alias: "Check if the automation got triggered by a light schedule change"
@@ -39,9 +48,11 @@ variables:
 trigger:
   - trigger: homeassistant
     event: start
+    id: resync
 
   - trigger: event
     event_type: automation_reloaded
+    id: resync
 
   - trigger: state
     entity_id: input_select.current_light_schedule
