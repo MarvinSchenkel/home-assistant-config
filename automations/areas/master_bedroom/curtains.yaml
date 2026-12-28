@@ -91,6 +91,12 @@ variables:
       target:
         entity_id: cover.master_bedroom_curtains
 
+condition:
+  - condition: state
+    entity_id:
+      - input_boolean.setting_manual_blinds
+    state: "off"
+
 action:
   - choose:
       - alias: "Stop automating the blinds when manual control is on"
