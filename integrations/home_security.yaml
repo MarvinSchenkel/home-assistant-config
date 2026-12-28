@@ -142,7 +142,7 @@ template:
         state: >-
           {{ expand('group.home_security_perimeter_contacts')
              | selectattr('state', 'eq', 'on')
-             | map(attribute='name') | unique | join(', ') or 'Geen' }}
+             | map(attribute='entity_id') | map('device_name') | unique | join(', ') or 'Geen' }}
 
       - name: Home Security Unavailable Sensors
         unique_id: home_security_unavailable_sensors
@@ -150,7 +150,7 @@ template:
           {% set names = (expand('group.home_security_indoor_motion')
                           + expand('group.home_security_perimeter_contacts'))
              | selectattr('state', 'in', ['unknown', 'unavailable'])
-             | map(attribute='name') | list %}
+             | map(attribute='entity_id') | map('device_name') | list %}
           {% if states('vacuum.norby') in ['unknown', 'unavailable'] %}
             {% set names = names + ['Norby'] %}
           {% endif %}
@@ -161,7 +161,7 @@ template:
         state: >-
           {% set names = expand('group.home_security_indoor_motion')
              | selectattr('state', 'in', ['unknown', 'unavailable'])
-             | map(attribute='name') | list %}
+             | map(attribute='entity_id') | map('device_name') | list %}
           {% if states('vacuum.norby') in ['unknown', 'unavailable'] %}
             {% set names = names + ['Norby'] %}
           {% endif %}

@@ -54,3 +54,25 @@ binary_sensor:
     entities:
       - binary_sensor.pir_wc
       - binary_sensor.presence_wc_door
+
+  - platform: group
+    name: presence_house
+    unique_id: 6226c6b1-0c08-4cd1-b597-34247933dda1
+    device_class: motion
+    entities:
+      - binary_sensor.presence_attic
+      - binary_sensor.presence_hall_upstairs
+      - binary_sensor.presence_master_bedroom
+      - binary_sensor.presence_mancave
+      - binary_sensor.presence_hall_downstairs
+      - binary_sensor.presence_wc
+      - binary_sensor.presence_bathroom
+      - binary_sensor.presence_livingroom
+
+  - platform: group
+    name: someone_in_bed
+    unique_id: 1930d794-7916-47c6-b5dc-69240475fb57
+    device_class: occupancy
+    entities:
+      - binary_sensor.presence_bed_laura
+      - binary_sensor.presence_bed_marvin

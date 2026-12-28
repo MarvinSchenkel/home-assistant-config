@@ -13,4 +13,4 @@ binary_sensor:
         {{ ((states.automation | list) + (states.script | list))
            | selectattr("state", "eq", "unavailable")
            | rejectattr("attributes.restored", "defined")
-           | map(attribute="name") | sort | list }}
+           | map(attribute="entity_id") | map("entity_name") | sort | list }}

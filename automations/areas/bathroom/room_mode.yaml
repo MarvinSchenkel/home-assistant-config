@@ -14,12 +14,9 @@ trigger:
     to: "Spa"
     id: "spa_mode_on"
 
-  - trigger: event
-    event_type: "zha_event"
-    event_data:
-      device_ieee: "8c:65:a3:ff:fe:ba:4c:00"
-      command: "remote_button_short_press"
-      endpoint_id: 1
+  - trigger: button.pressed
+    target:
+      entity_id: event.badkamer_knopje_badkamer_knop
     id: "bath_button_single_press"
 
 condition:

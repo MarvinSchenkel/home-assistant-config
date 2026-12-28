@@ -106,7 +106,7 @@ action:
                 - "marvin"
               emoji: "🪫"
               message: >-
-                De batterij van {{ state_attr(trigger.entity_id, 'friendly_name') }}
+                De batterij van {{ device_name(trigger.entity_id) }}
                 is bijna leeg!
           - event: battery_alert_sent
             event_data:
@@ -123,7 +123,7 @@ action:
                 - "marvin"
               emoji: "🪫"
               message: >-
-                De batterij van {{ state_attr(trigger.entity_id, 'friendly_name') }}
+                De batterij van {{ device_name(trigger.entity_id) }}
                 is minder dan 20% ({{ states(trigger.entity_id) }}%)!
           - event: battery_alert_sent
             event_data:
