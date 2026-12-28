@@ -7,6 +7,8 @@ description: >
    - Whenever we wake up
    - Fibaro switch on the wall
    - Whether we are watching TV
+  The current cover scenes are no triggers on purpose: this automation sets
+  them itself, and a scene picked by hand would be undone right away.
 mode: queued
 max_exceeded: silent
 id: 3290a52e-cd7b-435b-8d43-7295bd0de3f3
@@ -94,6 +96,27 @@ trigger:
       - scene.gardendoor_cover_open
       - scene.gardendoor_cover_sun
     id: gardendoor_blinds
+
+  # Only on hot days, and only once it lasts, so the covers do not move back and forth
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.is_hot_day", "on")
+         and has_value("sensor.livingroom_temperature")
+         and has_value("sensor.current_temperature")
+         and (states("sensor.livingroom_temperature") | float)
+             < (states("sensor.current_temperature") | float) }}
+    for:
+      minutes: 10
+
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.is_hot_day", "on")
+         and has_value("sensor.livingroom_temperature")
+         and has_value("sensor.current_temperature")
+         and (states("sensor.livingroom_temperature") | float)
+             >= (states("sensor.current_temperature") | float) }}
+    for:
+      minutes: 10
 
   - trigger: time
     at: "03:00:00"

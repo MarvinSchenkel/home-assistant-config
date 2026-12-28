@@ -5,7 +5,8 @@ description: >-
   the tap dial switches is used, so the lights automations leave them alone.
   Resets when both rooms have been empty for a while, when the TV turns off
   (so the lights go back to the schedule scene after watching) or when the
-  expiry timer finishes.
+  expiry timer finishes. setting_manual_lights is no trigger on purpose: this
+  records button presses, and switching that setting is not one.
 mode: queued
 id: 2ca5abab-72d9-4770-9b29-f60f4e02aaa5
 trace:

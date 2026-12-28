@@ -1,6 +1,9 @@
 ---
 alias: areas_livingroom_fireplace
-description: Turns the fireplace on when it is dark outside and someone is in the livingroom
+description: >
+  Turns the fireplace on when it is dark outside and someone is in the
+  livingroom. Its own switch is no trigger on purpose: a fireplace turned on or
+  off by hand would be switched straight back
 mode: queued
 id: 5379bbcc-30ca-48ac-b2ec-7cb088c486c8
 

@@ -1,12 +1,19 @@
 ---
 alias: areas_livingroom_room_mode_staleness
-description: Reset stale room modes in the livingroom
+description: >
+  Reset stale room modes in the livingroom. The room mode itself is polled on
+  purpose, so a mode picked by hand is not undone right away
 mode: single
 id: 149004a9-a1a6-446d-b749-4d15af721b2c
 
 trigger:
   - trigger: time_pattern
     minutes: "/30"
+
+  - trigger: state
+    entity_id: input_boolean.setting_guest_mode
+    from: "on"
+    to: "off"
 
 variables:
   anchors:
