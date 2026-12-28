@@ -46,18 +46,20 @@ triggers:
       action: create
     id: repair
 
-  - trigger: state
-    entity_id: binary_sensor.automations_or_scripts_unavailable
-    to: "on"
-    for:
-      minutes: 10
+  # last_changed instead of for: what is already broken at a restart never changes
+  # state afterwards, so a state trigger misses exactly that
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.automations_or_scripts_unavailable", "on")
+         and now() - states.binary_sensor.automations_or_scripts_unavailable.last_changed
+             > timedelta(minutes=10) }}
     id: unavailable
 
-  - trigger: state
-    entity_id: media_player.mass_woonkamer_nad
-    to: "unavailable"
-    for:
-      minutes: 30
+  - trigger: template
+    value_template: >-
+      {{ is_state("media_player.mass_woonkamer_nad", "unavailable")
+         and now() - states.media_player.mass_woonkamer_nad.last_changed
+             > timedelta(minutes=30) }}
     id: music_player
 
   - trigger: state

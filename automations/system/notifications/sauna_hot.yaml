@@ -11,6 +11,14 @@ trigger:
     for:
       minutes: 1
 
+condition:
+  # The first reading after a restart or dropout counts as a new crossing
+  - alias: "Not notified in the last 3 hours"
+    condition: template
+    value_template: >
+      {{ this.attributes.last_triggered is none
+         or now() - this.attributes.last_triggered > timedelta(hours=3) }}
+
 action:
   - action: script.send_notification
     data:
