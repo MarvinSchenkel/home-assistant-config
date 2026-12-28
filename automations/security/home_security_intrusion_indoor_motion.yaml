@@ -30,8 +30,7 @@ condition:
 action:
   - variables:
       trigger_label: >-
-        {{ state_attr(trigger.entity_id, 'friendly_name')
-           or trigger.entity_id }}
+        {{ device_name(trigger.entity_id) or trigger.entity_id }}
   - action: script.home_security_trigger
     data:
       trigger_name: "{{ trigger_label }}"

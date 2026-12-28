@@ -115,13 +115,6 @@ trigger:
       - binary_sensor.master_bedroom_is_dark
       - input_select.bedroom_current_cover_scene
 
-  - trigger: event
-    event_type: "zha_event"
-    event_data:
-      device_ieee: "00:15:8d:00:06:36:dc:60"
-      command: "single"
-    id: "button_laura_single"
-
   - trigger: state
     entity_id: input_select.current_light_schedule
     id: light_schedule_change
@@ -149,28 +142,6 @@ condition:
 
 action:
   - choose:
-      - alias: "When Laura clicks the button when she is already sleeping"
-        conditions:
-          - condition: trigger
-            id: "button_laura_single"
-          - or:
-              # The same press switches Wakker to Slaap in room_mode, so Slaap must predate it
-              - condition: state
-                entity_id: input_select.master_bedroom_room_mode
-                state: "Slaap"
-                for:
-                  seconds: 2
-              - condition: state
-                entity_id: input_select.master_bedroom_room_mode
-                state: "Dutje"
-        sequence:
-          - alias: "Toggle the light"
-            action: light.toggle
-            data:
-              entity_id: light.master_bedroom_right
-              brightness_pct: 3
-              transition: 2
-
       - alias: >
           Turn the light off when we go to sleep, even if it is manually controlled
         conditions:

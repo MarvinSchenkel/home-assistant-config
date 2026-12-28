@@ -41,7 +41,7 @@ condition:
 action:
   - variables:
       sensor_name: >-
-        {{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}
+        {{ device_name(trigger.entity_id) or trigger.entity_id }}
   - action: script.home_security_notify
     data:
       kind: fault

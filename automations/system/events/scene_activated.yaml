@@ -1,49 +1,59 @@
 ---
-description: Keep track of the currently activated scene
 alias: system_events_scene_activated
+description: >-
+  Keeps input_select.<room>_current_<category>_scene in step with the last
+  activated scene.<room>_<category>_<name>. A scene that is added as an option
+  to one of those selects also goes in the list below.
 mode: queued
+# One run per scene, and several rooms change scene at the same moment
+max: 25
 id: f6759b16-37b1-4190-bec1-51f7f4bd3128
 
 trigger:
-  - trigger: event
-    event_type: call_service
-    event_data:
-      domain: scene
-      service: turn_on
+  - trigger: scene.activated
+    target:
+      entity_id:
+        - scene.bedroom_cover_closed
+        - scene.bedroom_cover_halfclosed
+        - scene.bedroom_cover_halfopen
+        - scene.bedroom_cover_open
+        - scene.bedroom_cover_ventilating
+        - scene.bedroom_cover_ventilatingnight
+        - scene.garden_cover_dinner
+        - scene.garden_cover_open
+        - scene.garden_cover_sunblock
+        - scene.gardendoor_cover_closed
+        - scene.gardendoor_cover_halfclosed
+        - scene.gardendoor_cover_halfopen
+        - scene.gardendoor_cover_open
+        - scene.gardendoor_cover_sun
+        - scene.kitchen_cover_halfclosed
+        - scene.kitchen_cover_halfopen
+        - scene.livingroom_cover_closed
+        - scene.livingroom_cover_halfclosed
+        - scene.livingroom_cover_halfopen
+        - scene.livingroom_cover_open
+        - scene.livingroom_cover_ventilatingnight
+        - scene.livingroom_lights_concentreren
+        - scene.livingroom_lights_energie
+        - scene.livingroom_lights_lezen
+        - scene.livingroom_lights_movie
+        - scene.livingroom_lights_nachtlampje
+        - scene.livingroom_lights_natuurlijklicht
+        - scene.livingroom_lights_ontspannen
+        - scene.livingroom_lights_rusten
+        - scene.mancave_cover_closed
+        - scene.mancave_cover_halfclosed
+        - scene.mancave_cover_halfopen
+        - scene.mancave_cover_tophalfopen
+        - scene.mancave_cover_ventilatingnight
 
 variables:
-  scenes: >
-    {{
-      [trigger.event.data.service_data.entity_id]
-      if trigger.event.data.service_data.entity_id is string
-      else trigger.event.data.service_data.entity_id
-    }}
-  # scene.<room>_<category>_<name> -> input_select.<room>_current_<category>_scene, if it exists
-  tracked: >-
-    {% set ns = namespace(items=[]) %}
-    {% for scene in scenes | select('string') %}
-      {% set parts = scene.replace('scene.', '').split('_') %}
-      {% if parts | count >= 3 %}
-        {% set select = 'input_select.' ~ parts[0] ~ '_current_' ~ parts[1] ~ '_scene' %}
-        {% if has_value(select) %}
-          {% set ns.items = ns.items + [{'select': select, 'option': parts[2]}] %}
-        {% endif %}
-      {% endif %}
-    {% endfor %}
-    {{ ns.items }}
-
-condition:
-  - condition: template
-    value_template: "{{ tracked | count > 0 }}"
+  scene_parts: "{{ trigger.entity_id.removeprefix('scene.').split('_') }}"
 
 action:
-  # When multiple scenes are activated, the automation is triggered once with a list of
-  # entity_ids
-  - repeat:
-      for_each: "{{ tracked }}"
-      sequence:
-        - action: input_select.select_option
-          target:
-            entity_id: "{{ repeat.item.select }}"
-          data:
-            option: "{{ repeat.item.option }}"
+  - action: input_select.select_option
+    target:
+      entity_id: "input_select.{{ scene_parts[0] }}_current_{{ scene_parts[1] }}_scene"
+    data:
+      option: "{{ scene_parts[2] }}"

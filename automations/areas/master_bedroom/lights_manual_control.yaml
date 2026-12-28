@@ -1,7 +1,7 @@
 ---
 alias: areas_master_bedroom_lights_manual_control
 description: >-
-  Marks the master bedroom lights as manually controlled when a bedside button
+  Marks the master bedroom lights as manually controlled when the bedside switch
   is used during sleep, so the lights automation leaves them alone. Resets on
   waking up, when all lights are turned off or when the expiry timer finishes.
   setting_manual_lights is no trigger on purpose: this records button presses,
@@ -14,13 +14,6 @@ trace:
   stored_traces: 25
 
 trigger:
-  - trigger: event
-    event_type: "zha_event"
-    event_data:
-      device_ieee: "00:15:8d:00:06:36:dc:60"
-      command: "single"
-    id: "button_laura_single"
-
   # Not a state trigger: that also fires when the switch comes back from offline
   - trigger: event.received
     target:
@@ -62,13 +55,10 @@ condition:
 
 action:
   - choose:
-      - alias: "Mark as manually controlled when a bedside button is used during sleep"
+      - alias: "Mark as manually controlled when the bedside switch is used during sleep"
         conditions:
-          - or:
-              - condition: trigger
-                id: "button_laura_single"
-              - condition: trigger
-                id: "hue_remote"
+          - condition: trigger
+            id: "hue_remote"
           # Core rejects 'for' combined with a list of states
           - or:
               - condition: state
