@@ -1,7 +1,8 @@
 ---
 description: >
   Warn about a tropical night shortly before bedtime, so the master bedroom
-  windows stay shut and the airco keeps the room cool
+  windows stay shut and the airco keeps the room cool. The conditions are no
+  triggers on purpose: the 5-minute check already covers them
 alias: system_notifications_masterbedroom_tropical_night
 mode: single
 max_exceeded: silent
