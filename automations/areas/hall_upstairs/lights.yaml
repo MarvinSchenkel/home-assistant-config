@@ -112,6 +112,16 @@ trigger:
     for:
       minutes: 2
 
+  # The hall mode follows the bedroom except for Dutje, so the end of a nap needs its own trigger
+  - trigger: state
+    entity_id: input_select.master_bedroom_room_mode
+    from:
+      - "Slaap"
+      - "Dutje"
+    to:
+      - "Net wakker"
+      - "Wakker"
+
   - trigger: state
     entity_id: binary_sensor.hall_upstairs_is_dark
 

@@ -3,6 +3,9 @@ description: >
   Automatically run Norby's cleaning schedule every night at 1am,
   alternating between a standard daily clean and a Monday deep clean,
   plus an after-meal clean once the kitchen is empty after cooking.
+  Guest mode, the vacuum setting, the alarm, the kitchen presence and Norby are
+  no triggers on purpose: they only decide whether a planned clean may start,
+  and Norby returning to the dock would start the next clean.
 alias: areas_livingroom_vacuum_on
 mode: restart
 id: 11f981e7-b67c-47c3-ba3b-f51ef83a9414

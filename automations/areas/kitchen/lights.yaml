@@ -42,6 +42,15 @@ trigger:
     id: "apple_tv_playing"
 
   - trigger: state
+    entity_id: input_select.livingroom_current_lights_scene
+    to: "movie"
+    id: "movie_started"
+
+  - trigger: state
+    entity_id: input_boolean.setting_manual_lights
+    to: "off"
+
+  - trigger: state
     entity_id:
       - binary_sensor.kitchen_is_dark
       - input_boolean.house_mode_cooking
@@ -128,6 +137,13 @@ action:
                 id: "presence_off_5s"
               - condition: trigger
                 id: "apple_tv_playing"
+              # The movie scene follows about 10 seconds after pressing play
+              - and:
+                  - condition: trigger
+                    id: "movie_started"
+                  - condition: state
+                    entity_id: binary_sensor.presence_kitchen
+                    state: "off"
           - condition: state
             entity_id:
               - input_select.livingroom_current_lights_scene
@@ -137,6 +153,14 @@ action:
             state: "off"
         sequence:
           - *turn_off
+
+      - alias: "Leave the lights alone for someone in the kitchen when a movie starts"
+        conditions:
+          - condition: trigger
+            id: "movie_started"
+          - *is_presence_detected
+        sequence:
+          - stop: "Someone is in the kitchen"
 
       - alias: "Very subtly change the lights when a light schedule change is detected."
         conditions:

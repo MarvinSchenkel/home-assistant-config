@@ -74,6 +74,17 @@ trigger:
       - scene.bedroom_cover_open
     id: bedroom_blinds
 
+  # Only on hot days, and only once it lasts, so the blinds do not move back and forth
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.is_hot_day", "on")
+         and has_value("sensor.pir_master_bedroom_temperature")
+         and has_value("sensor.current_temperature")
+         and (states("sensor.pir_master_bedroom_temperature") | float)
+             < (states("sensor.current_temperature") | float) }}
+    for:
+      minutes: 10
+
   # Re-evaluate when it gets cooler outside than inside, so the blinds open up again
   - trigger: template
     value_template: >-

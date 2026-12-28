@@ -6,6 +6,8 @@ description: >
    - The solar panels (indicating a hot day)
    - Whenever we wake up
    - Whether we are watching TV
+  The current cover scenes are no triggers on purpose: this automation sets
+  them itself, and a scene picked by hand would be undone right away.
 mode: queued
 max_exceeded: silent
 id: 3b9ac19f-e963-4f1d-9ef8-a6fd0c4ebc5c
@@ -85,6 +87,27 @@ trigger:
       - scene.livingroom_cover_open
       - scene.livingroom_cover_ventilatingnight
     id: livingroom_blinds
+
+  # Only on hot days, and only once it lasts, so the covers do not move back and forth
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.is_hot_day", "on")
+         and has_value("sensor.livingroom_temperature")
+         and has_value("sensor.current_temperature")
+         and (states("sensor.livingroom_temperature") | float)
+             < (states("sensor.current_temperature") | float) }}
+    for:
+      minutes: 10
+
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.is_hot_day", "on")
+         and has_value("sensor.livingroom_temperature")
+         and has_value("sensor.current_temperature")
+         and (states("sensor.livingroom_temperature") | float)
+             >= (states("sensor.current_temperature") | float) }}
+    for:
+      minutes: 10
 
   - trigger: time
     at: "03:00:00"

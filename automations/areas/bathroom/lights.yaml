@@ -91,6 +91,16 @@ trigger:
     entity_id: input_boolean.setting_manual_lights
     to: "off"
 
+  - trigger: state
+    entity_id: binary_sensor.bathroom_shower_detected
+    from:
+      - "off"
+      - "on"
+    to:
+      - "off"
+      - "on"
+    id: shower_change
+
 condition:
   - condition: state
     entity_id: input_boolean.setting_manual_lights
@@ -143,6 +153,14 @@ action:
               entity_id: "scene.bathroom_lights_lezen"
             data:
               transition: 1
+
+      - alias: "Keep the light as it is for someone in the room when a shower starts or ends"
+        conditions:
+          - condition: trigger
+            id: shower_change
+          - *condition_is_presence_detected
+        sequence:
+          - stop: "Only the early shower light and an empty room react to the shower"
 
       - alias: "Very subtly change the lights when a light schedule change is detected."
         conditions:

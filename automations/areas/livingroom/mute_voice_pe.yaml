@@ -1,6 +1,7 @@
 ---
 description: >
-  Mute the music when the voice PE is listening
+  Mute the music when the voice PE is listening. The player is no trigger on
+  purpose: only the start of a voice command counts
 alias: areas_livingroom_mute_voice_pe
 id: 646749e8-204c-4f2d-87a3-825603dc05e7
 mode: single

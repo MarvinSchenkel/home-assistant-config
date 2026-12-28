@@ -1,7 +1,8 @@
 ---
 description: >
   Tell Marvin when Home Assistant needs attention: a new repair, broken
-  automations or scripts, or the living room music player dropping off
+  automations or scripts, or the living room music player dropping off.
+  sensor.health_watchdog_sent is no trigger on purpose: it only records what was sent
 alias: system_notifications_health_watchdog
 mode: queued
 id: c3a22133-9659-4a53-87dd-97d05cd5f290

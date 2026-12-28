@@ -1,6 +1,8 @@
 ---
 alias: areas_livingroom_room_mode
-description: Determine the room mode
+description: >
+  Determine the room mode. setting_guest_mode is no trigger on purpose:
+  areas_livingroom_room_mode_staleness handles guest mode ending after 10:00
 mode: queued
 id: 775a9a3e-558d-4030-97a9-fe9f4eb24c99
 

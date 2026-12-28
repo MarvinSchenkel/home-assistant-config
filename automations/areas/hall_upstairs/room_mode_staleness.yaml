@@ -1,6 +1,9 @@
 ---
 alias: areas_hall_upstairs_room_mode_staleness
-description: Reset stale room modes in the upstairs hall
+description: >
+  Reset stale room modes in the upstairs hall. Polls on purpose instead of
+  triggering on the room modes: areas_hall_upstairs_room_mode already acts on
+  every change, this only catches what it missed
 mode: single
 id: 6a211846-c272-49aa-b32c-11a03100ab1b
 

@@ -1,12 +1,20 @@
 ---
 alias: areas_master_bedroom_room_mode_staleness
-description: Reset stale room modes in the master bedroom
+description: >
+  Reset stale room modes in the master bedroom. The room mode itself is polled
+  on purpose, so a mode picked by hand is not undone right away
 mode: single
 id: 3be82abc-8ff2-41e6-b103-ab4e59bc1304
 
 trigger:
   - trigger: time_pattern
     minutes: "/30"
+
+  - trigger: state
+    entity_id: binary_sensor.presence_master_bedroom
+    to: "off"
+    for:
+      minutes: 30
 
 variables:
   anchors:

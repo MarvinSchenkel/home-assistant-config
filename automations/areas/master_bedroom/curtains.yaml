@@ -1,7 +1,8 @@
 ---
 alias: areas_master_bedroom_curtains
 description: >
-  Control the curtains in the master bedroom
+  Control the curtains in the master bedroom. The curtains themselves are no
+  trigger on purpose: moving them by hand would be undone right away
 mode: queued
 max_exceeded: silent
 id: e9a9a846-9dcc-4b6e-83cc-4534e9a73005
@@ -41,6 +42,33 @@ trigger:
     to: "Wakker"
     id: awake
 
+  - trigger: state
+    entity_id: input_boolean.masterbedroom_cover_manual_control
+    from: "on"
+    to: "off"
+    id: manual_off
+
+  # Only on hot days, and only once it lasts, so the covers do not move back and forth
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.is_hot_day", "on")
+         and has_value("sensor.pir_master_bedroom_temperature")
+         and has_value("sensor.current_temperature")
+         and (states("sensor.pir_master_bedroom_temperature") | float)
+             < (states("sensor.current_temperature") | float) }}
+    for:
+      minutes: 10
+
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.is_hot_day", "on")
+         and has_value("sensor.pir_master_bedroom_temperature")
+         and has_value("sensor.current_temperature")
+         and (states("sensor.pir_master_bedroom_temperature") | float)
+             >= (states("sensor.current_temperature") | float) }}
+    for:
+      minutes: 10
+
 variables:
   anchors:
     - &close
@@ -63,6 +91,12 @@ variables:
       target:
         entity_id: cover.master_bedroom_curtains
 
+condition:
+  - condition: state
+    entity_id:
+      - input_boolean.setting_manual_blinds
+    state: "off"
+
 action:
   - choose:
       - alias: "Stop automating the blinds when manual control is on"
@@ -73,6 +107,15 @@ action:
             state: "on"
         sequence:
           - stop: "Master bedroom blinds are manually controlled"
+
+      - alias: "The nightly manual control reset does not move the curtains"
+        conditions:
+          - condition: trigger
+            id: manual_off
+          - condition: time
+            before: "05:00:00"
+        sequence:
+          - stop: "The curtains move again when the room mode changes"
 
       - alias: "This fully closes the blinds on hot days"
         conditions:
