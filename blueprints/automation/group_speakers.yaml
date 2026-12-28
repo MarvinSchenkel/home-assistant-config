@@ -3,7 +3,9 @@ blueprint:
   name: Auto group speakers
   description: >
     This blueprint automatically turns on media players in my 'master group',
-    making sure I always have music everywhere around the house.
+    making sure I always have music everywhere around the house. The target
+    media player itself is no trigger on purpose: joining and leaving the group
+    changes its state, and a speaker stopped by hand should stay that way.
   domain: automation
   input:
     presence_entity:
@@ -83,6 +85,10 @@ trigger:
     entity_id:
       - media_player.mass_mancave_wiim_amp
     to: "playing"
+
+  - trigger: state
+    entity_id: input_boolean.setting_automatic_music
+    to: "on"
 
   - trigger: homeassistant
     event: start
