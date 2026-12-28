@@ -40,12 +40,12 @@ trigger:
 
   # Re-evaluate once the wind has been calm for 10 min, so the screen can
   # redeploy for the sun after a gust without us polling for it.
-  - trigger: state
-    entity_id:
-      - binary_sensor.weather_can_close_sunscreen
-    to: "on"
-    for:
-      minutes: 10
+  # last_changed instead of for: as a restart drops a running for.
+  - trigger: template
+    value_template: >-
+      {{ is_state("binary_sensor.weather_can_close_sunscreen", "on")
+         and now() - states.binary_sensor.weather_can_close_sunscreen.last_changed
+             > timedelta(minutes=10) }}
 
   - trigger: time
     at: "03:00:00"
