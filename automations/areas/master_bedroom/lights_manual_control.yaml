@@ -19,12 +19,15 @@ trigger:
       command: "single"
     id: "button_laura_single"
 
-  - trigger: state
-    entity_id:
-      - event.hue_switch_on
-      - event.hue_switch_off
-    attribute: event_type
-    to: short_release
+  # Not a state trigger: that also fires when the switch comes back from offline
+  - trigger: event.received
+    target:
+      entity_id:
+        - event.hue_switch_on
+        - event.hue_switch_off
+    options:
+      event_type:
+        - short_release
     id: hue_remote
 
   - trigger: state
@@ -39,6 +42,10 @@ trigger:
     from: "on"
     to: "off"
     id: "all_lights_off"
+
+  - trigger: homeassistant
+    event: start
+    id: startup
 
   - trigger: event
     event_type: timer.finished
@@ -90,6 +97,22 @@ action:
         conditions:
           - condition: trigger
             id: "all_lights_off"
+        sequence:
+          - action: script.manual_control_deactivate
+            data:
+              helper: masterbedroom_manual_control
+
+      # timer.finished then fires before the automations listen
+      - alias: "Release manual control when the timer ran out during a restart"
+        conditions:
+          - condition: trigger
+            id: startup
+          - condition: state
+            entity_id: input_boolean.masterbedroom_manual_control
+            state: "on"
+          - condition: state
+            entity_id: timer.masterbedroom_manual_control
+            state: "idle"
         sequence:
           - action: script.manual_control_deactivate
             data:
