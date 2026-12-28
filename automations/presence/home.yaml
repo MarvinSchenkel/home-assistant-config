@@ -1,36 +1,42 @@
 ---
-description: Mark person as home 15 minutes after arrival
+description: >
+  Mark person as home 15 minutes after arrival, or right away after a short
+  trip. A restart drops the running 15 minutes, so on start anyone still on
+  Net thuis moves on right away (both states count as home everywhere).
 alias: presence_home
 mode: queued
 id: c68a2582-bdcc-48e3-a558-2ffdf4586522
 
 trigger:
   - trigger: state
-    entity_id: input_select.marvin_status_dropdown
+    entity_id: &status_dropdowns
+      - input_select.marvin_status_dropdown
+      - input_select.laura_status_dropdown
     to: "Net thuis"
     for:
       minutes: 15
   - trigger: state
-    entity_id: input_select.laura_status_dropdown
-    to: "Net thuis"
-    for:
-      minutes: 15
-  - trigger: state
-    entity_id: input_select.marvin_status_dropdown
+    entity_id: *status_dropdowns
     from: "Net weg"
     to: "Net thuis"
-  - trigger: state
-    entity_id: input_select.laura_status_dropdown
-    from: "Net weg"
-    to: "Net thuis"
+  - trigger: homeassistant
+    id: resync
+    event: start
+  - trigger: event
+    id: resync
+    event_type: automation_reloaded
 
 action:
+  - variables:
+      dropdowns: >-
+        {{ ['input_select.marvin_status_dropdown',
+            'input_select.laura_status_dropdown']
+           | select('is_state', 'Net thuis') | list
+           if trigger.id == 'resync' else [trigger.entity_id] }}
+  - condition: template
+    value_template: "{{ dropdowns | count > 0 }}"
   - action: input_select.select_option
+    target:
+      entity_id: "{{ dropdowns }}"
     data:
-      entity_id: >
-        {% if trigger.entity_id == 'input_select.marvin_status_dropdown' %}
-          input_select.marvin_status_dropdown
-        {% else %}
-          input_select.laura_status_dropdown
-        {% endif %}
       option: Thuis

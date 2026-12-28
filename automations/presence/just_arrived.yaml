@@ -1,26 +1,38 @@
 ---
-description: Mark a person as Just Arrived when he/she gets home
+description: >
+  Mark a person as Just Arrived when he/she gets home. Also when the tracker
+  was offline in between (unknown to home) or when they got home during a
+  restart, otherwise they stay away and the alarm stays armed on them.
 alias: presence_just_arrived
 mode: queued
 id: e72f181f-3840-472d-9529-db7a65ddd71b
 
 trigger:
+  # No from: the return from unknown can be the arrival itself
   - trigger: state
-    entity_id: person.marvin
-    from: "not_home"
+    entity_id:
+      - person.marvin
+      - person.laura
     to: "home"
-  - trigger: state
-    entity_id: person.laura
-    from: "not_home"
-    to: "home"
+  - trigger: homeassistant
+    event: start
 
 action:
+  - variables:
+      away: ["Net weg", "Weg", "Lang weg"]
+      dropdowns: >-
+        {% set ns = namespace(ids=[]) %}
+        {% for name in ['marvin', 'laura'] %}
+          {% set dropdown = 'input_select.' ~ name ~ '_status_dropdown' %}
+          {% if is_state('person.' ~ name, 'home') and states(dropdown) in away %}
+            {% set ns.ids = ns.ids + [dropdown] %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.ids }}
+  - condition: template
+    value_template: "{{ dropdowns | count > 0 }}"
   - action: input_select.select_option
+    target:
+      entity_id: "{{ dropdowns }}"
     data:
-      entity_id: >
-        {% if trigger.entity_id == 'person.marvin' %}
-          input_select.marvin_status_dropdown
-        {% else %}
-          input_select.laura_status_dropdown
-        {% endif %}
       option: Net thuis

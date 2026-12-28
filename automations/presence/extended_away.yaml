@@ -1,28 +1,40 @@
 ---
-description: Mark a person as extended away, 24h after they have gone
+description: >
+  Mark a person as extended away, 24h after they have gone. A restart drops the
+  running 24 hours, so a daily check picks up whoever has been on Weg for a day
+  since (last_changed restarts too, so it can be a day or two late, never early).
 alias: presence_extended_away
 mode: queued
 id: b0a446d1-8dfe-40c0-8ff9-e0df04c469db
 
 trigger:
   - trigger: state
-    entity_id: input_select.marvin_status_dropdown
+    entity_id:
+      - input_select.marvin_status_dropdown
+      - input_select.laura_status_dropdown
     to: "Weg"
     for:
       hours: 24
-  - trigger: state
-    entity_id: input_select.laura_status_dropdown
-    to: "Weg"
-    for:
-      hours: 24
+  - trigger: time
+    id: daily_check
+    at: "12:00:00"
 
 action:
-  - action: input_select.select_option
-    data:
-      entity_id: >
-        {% if trigger.entity_id == 'input_select.marvin_status_dropdown' %}
-          input_select.marvin_status_dropdown
+  - variables:
+      dropdowns: >-
+        {% if trigger.id == 'daily_check' %}
+          {{ expand('input_select.marvin_status_dropdown',
+                    'input_select.laura_status_dropdown')
+             | selectattr('state', 'eq', 'Weg')
+             | selectattr('last_changed', 'le', now() - timedelta(hours=24))
+             | map(attribute='entity_id') | list }}
         {% else %}
-          input_select.laura_status_dropdown
+          {{ [trigger.entity_id] }}
         {% endif %}
+  - condition: template
+    value_template: "{{ dropdowns | count > 0 }}"
+  - action: input_select.select_option
+    target:
+      entity_id: "{{ dropdowns }}"
+    data:
       option: Lang weg
