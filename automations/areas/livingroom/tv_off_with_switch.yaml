@@ -5,50 +5,19 @@ description: >
   Switch does not do this over HDMI-CEC. The sync box sits behind the NAD and
   reports "plugged" instead of "linked" when the selected input has no picture.
   45 seconds, as changing inputs drops the picture for up to 22 seconds. No
-  resync after a restart: the triggers start counting again by themselves.
+  resync: if the Switch goes to sleep during a restart, the TV stays on.
 mode: single
 id: 52e23dfd-9020-430a-8802-3f8503ac04d0
 
 trigger:
-  - trigger: state
-    entity_id: sensor.sync_box_hdmi2_status
-    to: "plugged"
+  # One template, as a state condition cannot combine "for" with an attribute
+  - trigger: template
+    value_template: >-
+      {{ is_state_attr("media_player.nad_t758", "source", "Switch")
+         and is_state("sensor.sync_box_hdmi2_status", "plugged")
+         and is_state("media_player.living_room_android", "on") }}
     for:
       seconds: 45
-
-  - trigger: state
-    entity_id: media_player.nad_t758
-    attribute: source
-    to: "Switch"
-    for:
-      seconds: 45
-
-  - trigger: state
-    entity_id: media_player.living_room_android
-    to: "on"
-    for:
-      seconds: 45
-
-condition:
-  - alias: "The NAD is on the Switch input"
-    condition: state
-    entity_id: media_player.nad_t758
-    attribute: source
-    state: "Switch"
-    for:
-      seconds: 45
-
-  - alias: "The Switch sends no picture"
-    condition: state
-    entity_id: sensor.sync_box_hdmi2_status
-    state: "plugged"
-    for:
-      seconds: 45
-
-  - alias: "The TV is still on"
-    condition: state
-    entity_id: media_player.living_room_android
-    state: "on"
 
 action:
   - alias: "Turn the TV off, the NAD follows over HDMI-CEC"
