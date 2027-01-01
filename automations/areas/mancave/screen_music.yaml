@@ -1,0 +1,96 @@
+---
+description: >
+  Show what the Mancave WiiM Amp plays on Toby's screen (ThinkSmart View with
+  home-companion): cover, title, artist and buttons, as one card that is
+  replaced on every change. A touched button takes the card away, so it is
+  always sent again. The cover comes from camera.mancave_wiim_cover (generic
+  camera on the player's entity_picture).
+alias: areas_mancave_screen_music
+id: 6d0f6b0e-3a0c-4f5b-9a57-2b8d1f7c9e41
+mode: restart
+
+triggers:
+  - trigger: homeassistant
+    event: start
+
+  - trigger: state
+    entity_id: media_player.mass_mancave_wiim_amp
+    to:
+
+  - trigger: state
+    entity_id: media_player.mass_mancave_wiim_amp
+    attribute: media_title
+
+  - trigger: state
+    entity_id: media_player.mass_mancave_wiim_amp
+    attribute: media_artist
+
+  - alias: "The screen is back: it forgets its cards when it restarts"
+    trigger: state
+    entity_id: assist_satellite.mancave_toby_screen
+    from: "unavailable"
+
+  - trigger: event
+    event_type: home_companion_card_action
+    event_data:
+      id: mancave_music
+    id: touched
+
+variables:
+  player: media_player.mass_mancave_wiim_amp
+
+actions:
+  - if:
+      - condition: trigger
+        id: touched
+    then:
+      - choose:
+          - conditions: "{{ trigger.event.data.action == 'previous' }}"
+            sequence:
+              - action: media_player.media_previous_track
+                target:
+                  entity_id: "{{ player }}"
+          - conditions: "{{ trigger.event.data.action == 'play_pause' }}"
+            sequence:
+              - action: media_player.media_play_pause
+                target:
+                  entity_id: "{{ player }}"
+          - conditions: "{{ trigger.event.data.action == 'next' }}"
+            sequence:
+              - action: media_player.media_next_track
+                target:
+                  entity_id: "{{ player }}"
+
+  - alias: "Title, artist and state arrive just after each other"
+    delay:
+      seconds: 1
+
+  - if:
+      - condition: state
+        entity_id: media_player.mass_mancave_wiim_amp
+        state:
+          - "playing"
+          - "paused"
+      - condition: template
+        value_template: "{{ state_attr(player, 'media_title') not in [none, ''] }}"
+    then:
+      - event: home_companion_card
+        event_data:
+          id: mancave_music
+          device: Toby Mancave
+          title: "{{ state_attr(player, 'media_title') }}"
+          text: "{{ state_attr(player, 'media_artist') or 'Mancave' }}"
+          icon: mdi:music
+          camera: camera.mancave_wiim_cover
+          quiet: true
+          buttons:
+            - id: previous
+              label: Vorige
+            - id: play_pause
+              label: "{{ 'Pauze' if is_state(player, 'playing') else 'Speel' }}"
+            - id: next
+              label: Volgende
+    else:
+      - event: home_companion_card_dismiss
+        event_data:
+          id: mancave_music
