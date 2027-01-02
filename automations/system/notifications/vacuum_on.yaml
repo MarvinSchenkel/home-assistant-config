@@ -5,9 +5,13 @@ mode: single
 id: 96522435-829f-419b-b3c0-adfafb88b209
 
 trigger:
+  # A vacuum that comes back online while cleaning is no start
   - trigger: state
     entity_id: vacuum.norby
     to: "cleaning"
+    not_from:
+      - unavailable
+      - unknown
 
 condition:
   - alias: "Not notified in the last 2 hours"
