@@ -1,0 +1,62 @@
+---
+description: >
+  Toby's screen (ThinkSmart View with home-companion) is fully dark, backlight
+  0, while the Mancave is on Slaap, and comes back when Slaap ends. A touch, a
+  bump or a conversation wakes the screen, and after that it only dims; it does
+  not report this, so "off" is sent again every minute. Not during a
+  conversation: then the screen is in use.
+alias: areas_mancave_screen_sleep
+id: 0b8e4d27-9c61-4f3a-8a15-d7c2f6e91b34
+mode: queued
+
+triggers:
+  - trigger: homeassistant
+    event: start
+
+  - trigger: state
+    entity_id: input_select.mancave_room_mode
+    to:
+
+  - alias: "The end of a conversation, or the screen is back after a restart"
+    trigger: state
+    entity_id: assist_satellite.mancave_toby_screen
+    to: "idle"
+
+  - trigger: time_pattern
+    minutes: "/1"
+
+  - alias: "Slaap ended"
+    trigger: state
+    entity_id: input_select.mancave_room_mode
+    from: "Slaap"
+    id: awake
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: awake
+          - condition: state
+            entity_id: input_select.mancave_room_mode
+            state:
+              - "Wakker"
+              - "Net wakker"
+              - "Stream"
+        sequence:
+          - event: home_companion_screen
+            event_data:
+              device: Toby Mancave
+              state: "on"
+
+      - conditions:
+          - condition: state
+            entity_id: input_select.mancave_room_mode
+            state: "Slaap"
+          - condition: state
+            entity_id: assist_satellite.mancave_toby_screen
+            state: "idle"
+        sequence:
+          - event: home_companion_screen
+            event_data:
+              device: Toby Mancave
+              state: "off"
