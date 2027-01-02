@@ -1,0 +1,14 @@
+---
+alias: toggle_climate_override
+mode: parallel
+fields:
+  override_timer:
+    name: Airco override timer
+    required: true
+    selector:
+      entity:
+        domain: timer
+sequence:
+  - action: "{{ 'timer.start' if is_state(override_timer, 'idle') else 'timer.cancel' }}"
+    target:
+      entity_id: "{{ override_timer }}"

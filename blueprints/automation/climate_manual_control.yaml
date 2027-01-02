@@ -1,0 +1,76 @@
+---
+blueprint:
+  name: Manual airco override
+  description: Restart the override timer when someone changes the airco manually.
+  domain: automation
+  input:
+    airco:
+      name: Airco
+      selector:
+        entity:
+          domain: climate
+    write_context:
+      name: Last automated airco command
+      selector:
+        entity:
+          domain: input_text
+    override_timer:
+      name: Manual override timer
+      selector:
+        entity:
+          domain: timer
+    cancel_triggers:
+      name: End manual control early
+      default: []
+      selector:
+        trigger:
+
+mode: queued
+trace:
+  stored_traces: 25
+
+variables:
+  write_context: !input write_context
+
+triggers:
+  - trigger: state
+    entity_id: !input airco
+    not_from: [unavailable, unknown]
+    not_to: [unavailable, unknown]
+    id: ac_changed
+  - trigger: state
+    entity_id: !input airco
+    attribute: temperature
+    id: ac_changed
+  - trigger: state
+    entity_id: !input airco
+    attribute: fan_mode
+    id: ac_changed
+  - triggers: !input cancel_triggers
+
+actions:
+  - if:
+      - condition: trigger
+        id: ac_changed
+    then:
+      # Before the airco echoes our command back, a differing report is cloud lag
+      - condition: template
+        value_template: >-
+          {% set intent = states(write_context).split('|') %}
+          {% set reported = trigger.to_state %}
+          {% set differs = intent | count != 4
+               or reported.state != intent[0]
+               or reported.attributes.temperature | float(-1) != intent[1] | float(-2)
+               or reported.attributes.fan_mode != intent[2] %}
+          {{ trigger.from_state.state not in ['unavailable', 'unknown']
+             and reported.state not in ['unavailable', 'unknown']
+             and differs
+             and ((intent | count == 4 and intent[3] == 'ok')
+                  or reported.context.user_id is not none) }}
+      - action: timer.start
+        target:
+          entity_id: !input override_timer
+    else:
+      - action: timer.cancel
+        target:
+          entity_id: !input override_timer
